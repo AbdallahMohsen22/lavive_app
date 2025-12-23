@@ -1,0 +1,64 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:bloc/bloc.dart';
+
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vegesea/models/all_orders_model.dart';
+import 'package:vegesea/models/one_order_model.dart';
+import 'package:vegesea/services/orders_services.dart';
+import 'package:vegesea/shared/shared/Network/end_points.dart';
+
+part 'orders_state.dart';
+
+class OrdersCubit extends Cubit<OrdersState> {
+  OrdersCubit() : super(OrdersInitial());
+
+  Future<void> getAllOrderes() async {
+    try {
+      emit(GetOrdersLoading());
+      final allOrders = await fetchAllOrders();
+      emit(GetOrdersSuccess(allOrders));
+    } catch (e) {
+      emit(GetOrdersFaluire(e.toString()));
+    }
+  }
+
+  ////////////////////////////////////////////////////////////
+  Future<void> getOneOrdere(int orderID) async {
+    try {
+      emit(GetOneOrderLoading());
+      final order = await fetchOrder(orderID);
+      emit(GetOneOrderSuccess(order));
+    } catch (e) {
+      emit(GetOrdersFaluire(e.toString()));
+    }
+  }
+  ////////////////////////////////////////////////////////////
+
+  Future<void> deleteOrder(int orderID) async {
+    try {
+      String? token;
+      await SharedPreferences.getInstance().then((value) {
+        token = value.getString("token");
+      });
+      final url = Uri.parse("$BASE_URL/close-order/$orderID");
+      final response = await http.post(url, headers: {
+        "Accept": "application/json",
+        'Authorization': 'Bearer $token'
+      });
+      final responseBody = jsonDecode(response.body);
+      if (responseBody['code'] == 403) {
+        emit(DeleteOrderFaluire(responseBody['msg']));
+      }
+      if (response.statusCode != 200) {
+        throw Exception("Failed to delete order");
+      }
+      if (responseBody['code'] == 201) {
+        emit(DeleteOrderSuccess("Order Deleted Succefully"));
+      }
+    } catch (e) {
+      emit(DeleteOrderFaluire(e.toString()));
+    }
+  }
+}
