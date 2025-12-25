@@ -4,7 +4,6 @@ import 'package:vegesea/layout/Auth/login.dart';
 import 'package:vegesea/layout/on_boarding/language_screen.dart';
 import 'package:vegesea/layout/root_view.dart';
 
-import '../on_boarding/on_boarding.dart';
 
 class AuthContainer extends StatefulWidget {
   const AuthContainer({super.key});

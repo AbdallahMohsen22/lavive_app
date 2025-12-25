@@ -70,9 +70,13 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
           appBar: AppBar(
             backgroundColor: kMainColor,
             leading: IconButton(
-                onPressed: (){Navigator.of(context).pop();},
-                icon: const Icon(Icons.arrow_back_ios,color: Colors.white,)
-            ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: Colors.white,
+                )),
           ),
           backgroundColor: kMainColor,
           body: Center(
@@ -87,7 +91,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                     child: Text(
                       'LAVIVE',
                       style: GoogleFonts.poppins(
-                        textStyle:  TextStyle(
+                        textStyle: TextStyle(
                           color: Colors.white,
                           letterSpacing: .5,
                           fontSize: 45.sp,
@@ -170,6 +174,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 if (value!.isEmpty) {
                                   return 'please enter your name';
                                 }
+                                return null;
                               },
                               label: AppLocalizations.of(context)
                                   .translate("full name"),
@@ -192,7 +197,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 if (value!.isEmpty) {
                                   return 'Please enter your email address';
                                 }
-                                final emailRegExp = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                                final emailRegExp = RegExp(
+                                    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
                                 if (!emailRegExp.hasMatch(value)) {
                                   return 'Please enter a valid email address';
                                 }
@@ -249,13 +255,13 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 if (value!.isEmpty || value.length < 8) {
                                   return 'password is too short';
                                 }
+                                return null;
                               },
                               label: AppLocalizations.of(context)
                                   .translate("password"),
                               prefix: Icons.lock_outline,
                             ),
                           ),
-
                           const SizedBox(
                             height: 15.0,
                           ),
@@ -274,6 +280,7 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 if (value!.isEmpty) {
                                   return 'password is too short';
                                 }
+                                return null;
                               },
                               label: AppLocalizations.of(context)
                                   .translate("confirm_password"),
@@ -287,12 +294,14 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                             function: () async {
                               if (formKey.currentState!.validate()) {
                                 // Check if password and confirm password match
-                                if (passwordController.text != confirmPasswordController.text) {
+                                if (passwordController.text !=
+                                    confirmPasswordController.text) {
                                   // Show error message if passwords don't match
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        AppLocalizations.of(context).translate("passwords_do_not_match"),
+                                        AppLocalizations.of(context).translate(
+                                            "passwords_do_not_match"),
                                       ),
                                       backgroundColor: Colors.red,
                                     ),
@@ -305,7 +314,8 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        AppLocalizations.of(context).translate("accept_terms_and_conditions"),
+                                        AppLocalizations.of(context).translate(
+                                            "accept_terms_and_conditions"),
                                       ),
                                       backgroundColor: Colors.red,
                                     ),
@@ -322,14 +332,17 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
 
                                 VeriryPhoneModel phoneModel = VeriryPhoneModel(
                                   phone: phoneController.text,
-                                  code: "1234", // Replace with actual verification code if needed
+                                  code:
+                                      "1234", // Replace with actual verification code if needed
                                 );
 
                                 // Register the user
-                                await BlocProvider.of<AuthCubit>(context).registerUser(user);
+                                await BlocProvider.of<AuthCubit>(context)
+                                    .registerUser(user);
 
                                 // Verify the phone number
-                                await BlocProvider.of<AuthCubit>(context).verifyPhoneNumper(phoneModel, context);
+                                await BlocProvider.of<AuthCubit>(context)
+                                    .verifyPhoneNumper(phoneModel, context);
                               }
                             },
                             // function: () async {

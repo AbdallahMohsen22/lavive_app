@@ -39,7 +39,6 @@ class AuthCubit extends Cubit<AuthState> {
           emit(RegAuthSuccess(
               'User registered successfully!\nnow you can sign in!'));
           log("User registered successfully");
-
         }
 
         String errorMessage = '';
@@ -64,7 +63,8 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> verifyPhoneNumper(VeriryPhoneModel phoneModel, BuildContext context) async {
+  Future<void> verifyPhoneNumper(
+      VeriryPhoneModel phoneModel, BuildContext context) async {
     emit(AuthLoading());
     SharedPreferences prefs = await SharedPreferences.getInstance();
     final url = Uri.parse("$BASE_URL/client/verify");
@@ -102,7 +102,8 @@ class AuthCubit extends Cubit<AuthState> {
         log("Phone verification failed: ${responseBody['msg']}");
       }
     } else {
-      emit(AuthFailure("Failed to verify phone number. Status code: ${response.statusCode}"));
+      emit(AuthFailure(
+          "Failed to verify phone number. Status code: ${response.statusCode}"));
       log("Failed to verify phone number. Status code: ${response.statusCode}");
     }
   }
@@ -144,7 +145,8 @@ class AuthCubit extends Cubit<AuthState> {
           emit(AuthSuccess("Login successful"));
         } else {
           log("Invalid response: ${responseBody["message"] ?? "No data"}");
-          emit(AuthFailure(responseBody["message"] ?? "Email or Password is incorrect"));
+          emit(AuthFailure(
+              responseBody["message"] ?? "Email or Password is incorrect"));
         }
       } else {
         log("HTTP Error: ${response.body}");
@@ -157,12 +159,13 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-
   Future<void> socialLoginUser(UserModel user, BuildContext context) async {
     emit(AuthLoading());
     try {
       log("Call API===>>>>>>");
-      final url = Uri.parse("$BASE_URL$SOCIALLOGIN");  /// /client/social/login
+      final url = Uri.parse("$BASE_URL$SOCIALLOGIN");
+
+      /// /client/social/login
       final response = await http.post(
         url,
         headers: {
@@ -195,7 +198,8 @@ class AuthCubit extends Cubit<AuthState> {
           emit(AuthSuccess("Login successful"));
         } else {
           log("Invalid response: ${responseBody["message"] ?? "No data"}");
-          emit(AuthFailure(responseBody["message"] ?? "Email or Password is incorrect"));
+          emit(AuthFailure(
+              responseBody["message"] ?? "Email or Password is incorrect"));
         }
       } else {
         log("HTTP Error: ${response.body}");
@@ -207,5 +211,4 @@ class AuthCubit extends Cubit<AuthState> {
       emit(AuthFailure("Something went wrong. Please try again."));
     }
   }
-
 }

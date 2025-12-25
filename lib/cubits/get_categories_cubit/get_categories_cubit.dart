@@ -20,5 +20,4 @@ class GetCategoriesCubit extends Cubit<GetCategoriesState> {
       emit(GetCategoriesFaluire(error.toString()));
     }
   }
-
 }

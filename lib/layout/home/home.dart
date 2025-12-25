@@ -49,7 +49,8 @@ class _HomePageState extends State<HomePage> {
       floatingActionButton: const MovableFloatingButton(),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04,vertical: screenHeight * 0.04),
+          padding: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.04, vertical: screenHeight * 0.04),
           child: Column(
             children: [
               Row(
@@ -77,7 +78,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       Padding(
                         padding:
-                        EdgeInsets.fromLTRB(screenWidth * 0.01, 0, 0, 0),
+                            EdgeInsets.fromLTRB(screenWidth * 0.01, 0, 0, 0),
                         child: FittedBox(
                           fit: BoxFit.fill,
                           child: Text(
@@ -104,8 +105,7 @@ class _HomePageState extends State<HomePage> {
               ),
               SizedBox(height: screenHeight * 0.012),
               Padding(
-                padding:
-                EdgeInsets.symmetric(horizontal: screenWidth * 0.037),
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.037),
                 child: GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -117,7 +117,8 @@ class _HomePageState extends State<HomePage> {
                           if (allProductsState is AllProductsSuccess) {
                             return BlocProvider(
                               create: (context) => SearchCubit(
-                                products: allProductsState.allProductsModel.data,
+                                products:
+                                    allProductsState.allProductsModel.data,
                               ),
                               child: const SearchScreen(),
                             );

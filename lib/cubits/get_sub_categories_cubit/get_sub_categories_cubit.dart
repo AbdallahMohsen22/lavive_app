@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import 'package:vegesea/models/sub_categories.dart';
 import 'package:vegesea/services/get_sub_categories_service.dart';
 
-import '../../models/sub_products_model.dart';
 
 part 'get_sub_categories_state.dart';
 

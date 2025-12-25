@@ -4,12 +4,11 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:short_navigation/short_navigation.dart';
 import 'package:vegesea/layout/chat/chat_screen.dart';
-import 'package:vegesea/shared/shared/constants.dart';
 
 class FirebaseNotifications {
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
-  FlutterLocalNotificationsPlugin();
+      FlutterLocalNotificationsPlugin();
 
   Future<void> initNotifications() async {
     // Request permissions
@@ -44,17 +43,17 @@ class FirebaseNotifications {
 
   void _initializeLocalNotifications() {
     const AndroidInitializationSettings initializationSettingsAndroid =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    final InitializationSettings initializationSettings =
-    InitializationSettings(android: initializationSettingsAndroid);
+    const InitializationSettings initializationSettings =
+        InitializationSettings(android: initializationSettingsAndroid);
 
     _flutterLocalNotificationsPlugin.initialize(initializationSettings);
   }
 
   Future<void> _showNotification(RemoteMessage message) async {
     const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
+        AndroidNotificationDetails(
       'message_channel_id',
       'Message Notifications',
       importance: Importance.high,
@@ -64,7 +63,7 @@ class FirebaseNotifications {
     );
 
     const NotificationDetails notificationDetails =
-    NotificationDetails(android: androidDetails);
+        NotificationDetails(android: androidDetails);
 
     await _flutterLocalNotificationsPlugin.show(
       0, // Notification ID
@@ -89,7 +88,7 @@ class FirebaseNotifications {
     if (orderID != null) prefs.setInt("order_id", orderID);
 
     if (message.notification?.title == "لديك رسالة جديدة") {
-      Go.to(ChatScreen());
+      Go.to(const ChatScreen());
       return;
     }
 

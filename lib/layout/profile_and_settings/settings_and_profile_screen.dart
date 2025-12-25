@@ -10,7 +10,6 @@ import 'package:vegesea/cubits/cart_cubit/cart_cubit.dart';
 import 'package:vegesea/cubits/profile_cubit/profile_cubit.dart';
 import 'package:vegesea/layout/Auth/login.dart';
 import 'package:vegesea/layout/chat/chat_screen.dart';
-import 'package:vegesea/layout/on_boarding/on_boarding.dart';
 import 'package:vegesea/layout/orders/orders_screen.dart';
 import 'package:vegesea/layout/profile_and_settings/widgets/addresses_screen.dart';
 import 'package:vegesea/layout/profile_and_settings/widgets/my_profile.dart';

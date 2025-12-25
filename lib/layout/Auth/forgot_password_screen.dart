@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:vegesea/layout/Auth/login.dart';
-import 'package:vegesea/shared/shared/app_colors.dart';
 import 'package:vegesea/shared/shared/app_localization.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
 
@@ -45,7 +44,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                     bool emailValid = RegExp(
                       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",
                     ).hasMatch(value);
-            
+
                     if (!emailValid) {
                       return 'Please enter a valid email';
                     }
@@ -95,7 +94,7 @@ class ForgotPasswordScreen extends StatelessWidget {
 class ChangePasswordScreen extends StatefulWidget {
   final String email;
 
-  ChangePasswordScreen({super.key, required this.email});
+  const ChangePasswordScreen({super.key, required this.email});
 
   @override
   State<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
@@ -159,7 +158,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     return null;
                   },
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 TextFormField(
                   controller: codeController,
                   decoration: InputDecoration(
@@ -229,13 +228,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                             email: emailController.text,
                             code: codeController.text,
                             password: newPasswordController.text,
-                            password_confirmation: currentPasswordController.text,
+                            password_confirmation:
+                                currentPasswordController.text,
                           );
-        
+
                           try {
                             final response = await checkCodeService(checkCode);
                             if (!response.containsKey('errors')) {
-                              navigateTo(context, ShopLoginScreen());
+                              navigateTo(context, const ShopLoginScreen());
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   backgroundColor: kMainColor,

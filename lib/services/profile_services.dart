@@ -7,7 +7,6 @@ import 'dart:convert';
 import 'package:vegesea/models/profile_model.dart';
 import 'package:vegesea/models/user_model.dart';
 import 'package:vegesea/shared/shared/Network/end_points.dart';
-import 'package:vegesea/shared/shared/components/components.dart';
 
 Future<ProfileModel> fetchProfile() async {
   String? token;
@@ -64,7 +63,7 @@ Future<void> updateProfileService(UserModel profile, String imagePath) async {
 
   if (response.statusCode == 200) {
     final responseData = jsonDecode(responseBody.body);
-    log("update profile responseData==>> ${responseData}");
+    log("update profile responseData==>> $responseData");
     name = responseData['data']['name'];
     phone = responseData['data']['phone'];
 
@@ -101,4 +100,3 @@ Future<void> deleteProfileService() async {
     throw Exception("Failed to delete profile: ${response.body}");
   }
 }
-

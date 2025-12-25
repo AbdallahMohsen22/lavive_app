@@ -2,15 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class AppAssetImage extends Image {
-  AppAssetImage({
+  AppAssetImage({super.key, 
     String? path = "",
-    double? width = double.infinity,
-    double? height = double.infinity,
-    Color? color,
+    super.width = double.infinity,
+    super.height = double.infinity,
+    super.color,
   }) : super(
-    image: AssetImage(path!),
-    width: width,
-    height: height,
-    color: color != null ? color : null,
-  );
+          image: AssetImage(path!),
+        );
 }

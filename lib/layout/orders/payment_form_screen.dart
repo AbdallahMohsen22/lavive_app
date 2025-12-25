@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:vegesea/layout/cart/cart_screen.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
 
 import '../../shared/shared/app_localization.dart';
-import '../root_view.dart';
 
 class PaymentFormScreen extends StatefulWidget {
   const PaymentFormScreen({super.key});
@@ -20,8 +18,7 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
     return Scaffold(
       floatingActionButton: const MovableFloatingButton(),
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)
-            .translate('CheckOut')),
+        title: Text(AppLocalizations.of(context).translate('CheckOut')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -40,15 +37,19 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-               Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  StepIndicator(isActive: true, label: AppLocalizations.of(context)
-                      .translate('Delivery')),
-                  StepIndicator(isActive: true, label: AppLocalizations.of(context)
-                      .translate('address')),
-                  StepIndicator(isActive: false, label: AppLocalizations.of(context)
-                      .translate('payment')),
+                  StepIndicator(
+                      isActive: true,
+                      label:
+                          AppLocalizations.of(context).translate('Delivery')),
+                  StepIndicator(
+                      isActive: true,
+                      label: AppLocalizations.of(context).translate('address')),
+                  StepIndicator(
+                      isActive: false,
+                      label: AppLocalizations.of(context).translate('payment')),
                 ],
               ),
               const SizedBox(height: 52),

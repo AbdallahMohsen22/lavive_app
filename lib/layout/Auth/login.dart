@@ -11,15 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/cubits/auth_cubit/auth_cubit.dart';
 import 'package:vegesea/layout/Auth/forgot_password_screen.dart';
 import 'package:vegesea/layout/Auth/social_media_button.dart';
-import 'package:vegesea/layout/home/home.dart';
-import 'package:vegesea/layout/profile_and_settings/widgets/my_profile.dart';
 import 'package:vegesea/layout/root_view.dart';
 import 'package:vegesea/models/user_model.dart';
 import 'package:vegesea/layout/Auth/register.dart';
 import 'package:vegesea/shared/shared/app_localization.dart';
 
-import '../../services/facebook_controller.dart';
-import '../../services/google_controller.dart';
 import '../../services/login_controller.dart';
 import '../../shared/shared/components/components.dart';
 
@@ -62,16 +58,19 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
           }
         },
         builder: (context, state) {
-          var cuibt =BlocProvider.of<AuthCubit>(context);
+          var cuibt = BlocProvider.of<AuthCubit>(context);
           return Scaffold(
-
-            appBar: AppBar(
-              backgroundColor: kMainColor,
-              leading: IconButton(
-                  onPressed: (){Navigator.of(context).pop();},
-                  icon: const Icon(Icons.arrow_back_ios,color: Colors.white,)
+              appBar: AppBar(
+                backgroundColor: kMainColor,
+                leading: IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    icon: const Icon(
+                      Icons.arrow_back_ios,
+                      color: Colors.white,
+                    )),
               ),
-            ),
               backgroundColor: kMainColor,
               body: SingleChildScrollView(
                   child: Form(
@@ -86,7 +85,7 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                 'LAVIVE',
                                 style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                    color:  Color(0xFFFFFFFF),
+                                    color: const Color(0xFFFFFFFF),
                                     letterSpacing: .5,
                                     fontSize: 45.sp,
                                     fontWeight: FontWeight.w900,
@@ -122,7 +121,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                 padding: EdgeInsets.symmetric(
                                     horizontal: screenWidth * 0.06),
                                 child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
                                       SizedBox(height: screenHeight * 0.04),
                                       Row(
@@ -160,7 +160,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                       SizedBox(height: screenHeight * 0.03),
                                       Container(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                           color: const Color(0xFFE8EFF3),
                                         ),
                                         child: defaultFormField(
@@ -172,7 +173,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                             if (value!.isEmpty) {
                                               return 'Please enter your email address';
                                             }
-                                            final emailRegExp = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+                                            final emailRegExp = RegExp(
+                                                r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
                                             if (!emailRegExp.hasMatch(value)) {
                                               return 'Please enter a valid email address';
                                             }
@@ -187,7 +189,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                       SizedBox(height: screenHeight * 0.025),
                                       Container(
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(20),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                           color: kMainColor,
                                         ),
                                         child: defaultFormField(
@@ -211,22 +214,31 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                       SizedBox(height: screenHeight * 0.03),
                                       defaultButton(
                                         function: () async {
-                                          if (formKey.currentState!.validate()) {
+                                          if (formKey.currentState!
+                                              .validate()) {
                                             formKey.currentState!.save();
-                                            SharedPreferences prefs = await SharedPreferences.getInstance();
-                                            deviceToken = prefs.getString("device_token");
+                                            SharedPreferences prefs =
+                                                await SharedPreferences
+                                                    .getInstance();
+                                            deviceToken =
+                                                prefs.getString("device_token");
                                             UserModel user = UserModel(
                                                 deviceToken: deviceToken,
-                                                password: passwordController.text,
+                                                password:
+                                                    passwordController.text,
                                                 email: emailController.text);
                                             log("emailController===>>${emailController.text}");
                                             log("passwordController===>>${passwordController.text}");
-                                            await BlocProvider.of<AuthCubit>(context).loginUser(user, context);
+                                            await BlocProvider.of<AuthCubit>(
+                                                    context)
+                                                .loginUser(user, context);
                                             //  cuibt.loginUser(user);
                                             bool isSignInDone = true;
 
-                                            await prefs.setBool("isKeptSignIn", ischecked ?? false);
-                                            prefs.setBool("IsSignInDone", isSignInDone);
+                                            await prefs.setBool("isKeptSignIn",
+                                                ischecked ?? false);
+                                            prefs.setBool(
+                                                "IsSignInDone", isSignInDone);
                                           }
                                         },
                                         text: AppLocalizations.of(context)
@@ -244,31 +256,44 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                             Expanded(
                                               flex: 20,
                                               child: SocialMediaButton(
-                                                  icon: FontAwesomeIcons.googlePlusG,
+                                                  icon: FontAwesomeIcons
+                                                      .googlePlusG,
                                                   borderColor: Colors.red,
                                                   iconColor: Colors.red,
                                                   text: "Google",
                                                   textColor: Colors.red,
                                                   onTap: () async {
                                                     try {
-                                                      await Provider.of<LoginController>(context, listen: false)
+                                                      await Provider.of<
+                                                                  LoginController>(
+                                                              context,
+                                                              listen: false)
                                                           .googleLogin(context);
 
-                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
                                                         const SnackBar(
-                                                          content: Text('Login successful with Google'),
-                                                          backgroundColor: Colors.green,
+                                                          content: Text(
+                                                              'Login successful with Google'),
+                                                          backgroundColor:
+                                                              Colors.green,
                                                         ),
                                                       );
-                                                      navigateAndFinish(context, const RootView());
-
-                                                    } catch (e,stackTrace) {
+                                                      navigateAndFinish(context,
+                                                          const RootView());
+                                                    } catch (e, stackTrace) {
                                                       log(e.toString());
-                                                      log(stackTrace.toString());
-                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                      log(stackTrace
+                                                          .toString());
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
                                                         SnackBar(
-                                                          content: Text('Failed to sign in with Google: $e'),
-                                                          backgroundColor: Colors.red,
+                                                          content: Text(
+                                                              'Failed to sign in with Google: $e'),
+                                                          backgroundColor:
+                                                              Colors.red,
                                                         ),
                                                       );
                                                     }
@@ -279,28 +304,44 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                               flex: 20,
                                               child: SocialMediaButton(
                                                   icon: Icons.facebook,
-                                                  borderColor: Colors.blue.shade900,
+                                                  borderColor:
+                                                      Colors.blue.shade900,
                                                   text: "Facebook",
-                                                  textColor: Colors.blue.shade900,
+                                                  textColor:
+                                                      Colors.blue.shade900,
                                                   onTap: () async {
                                                     try {
-                                                      await Provider.of<LoginController>(context, listen: false)
-                                                          .facebooklogin(context);
+                                                      await Provider.of<
+                                                                  LoginController>(
+                                                              context,
+                                                              listen: false)
+                                                          .facebooklogin(
+                                                              context);
 
-                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
                                                         const SnackBar(
-                                                          content: Text('Login successful with Facebook'),
-                                                          backgroundColor: Colors.green,
+                                                          content: Text(
+                                                              'Login successful with Facebook'),
+                                                          backgroundColor:
+                                                              Colors.green,
                                                         ),
                                                       );
-                                                      navigateAndFinish(context, const RootView());
-                                                    } catch (e,stackTrace) {
+                                                      navigateAndFinish(context,
+                                                          const RootView());
+                                                    } catch (e, stackTrace) {
                                                       log(e.toString());
-                                                      log(stackTrace.toString());
-                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                      log(stackTrace
+                                                          .toString());
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
                                                         SnackBar(
-                                                          content: Text('Failed to sign in with Facebook: $e'),
-                                                          backgroundColor: Colors.red,
+                                                          content: Text(
+                                                              'Failed to sign in with Facebook: $e'),
+                                                          backgroundColor:
+                                                              Colors.red,
                                                         ),
                                                       );
                                                     }
@@ -325,7 +366,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                     SharedPreferences prefs =
                                                         await SharedPreferences
                                                             .getInstance();
-                                                    prefs.setBool("isKeptSignIn",
+                                                    prefs.setBool(
+                                                        "isKeptSignIn",
                                                         ischecked ?? false);
                                                     setState(() {});
                                                   }),
@@ -333,11 +375,13 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                 fit: BoxFit.fitWidth,
                                                 child: Text(
                                                   AppLocalizations.of(context)
-                                                      .translate("keep sign in"),
+                                                      .translate(
+                                                          "keep sign in"),
                                                   style: GoogleFonts.lato(
                                                     textStyle: TextStyle(
                                                       color: Colors.black,
-                                                      fontWeight: FontWeight.w700,
+                                                      fontWeight:
+                                                          FontWeight.w700,
                                                       fontSize:
                                                           screenWidth * 0.04,
                                                     ),
@@ -362,7 +406,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                       decoration: TextDecoration
                                                           .underline,
                                                       color: kMainColor,
-                                                      fontWeight: FontWeight.w800,
+                                                      fontWeight:
+                                                          FontWeight.w800,
                                                       fontSize:
                                                           screenWidth * 0.035,
                                                     ),
@@ -393,9 +438,10 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                             decoration: BoxDecoration(
                                               border:
                                                   Border.all(color: kMainColor),
-                                              borderRadius: BorderRadius.circular(
-                                                  CupertinoContextMenu
-                                                      .kOpenBorderRadius),
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                      CupertinoContextMenu
+                                                          .kOpenBorderRadius),
                                             ),
                                             child: TextButton(
                                                 onPressed: () {
@@ -405,16 +451,20 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                 child: FittedBox(
                                                   fit: BoxFit.fill,
                                                   child: Text(
-                                                    AppLocalizations.of(context).translate("create account"),
+                                                    AppLocalizations.of(context)
+                                                        .translate(
+                                                            "create account"),
                                                     style: GoogleFonts.poppins(
                                                       textStyle: TextStyle(
                                                           color: kMainColor,
-                                                          fontSize: screenWidth * 0.04,
-                                                          fontWeight: FontWeight.w900),
+                                                          fontSize:
+                                                              screenWidth *
+                                                                  0.04,
+                                                          fontWeight:
+                                                              FontWeight.w900),
                                                     ),
                                                   ),
-                                                ))
-                                        ),
+                                                ))),
                                       ),
                                       SizedBox(height: screenHeight * 0.02),
                                     ]),

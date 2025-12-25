@@ -19,7 +19,7 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(ProfileSuccess(profile));
       log("get profile==>>> ${profile.data!.email}");
       log("get profile==>>> ${profile.data}");
-    } catch (error,stackTrace) {
+    } catch (error, stackTrace) {
       log("error profile==>>> ${error.toString()}");
       log("error profile==>>> ${stackTrace.toString()}");
       emit(ProfileFaluire(error.toString()));
@@ -53,7 +53,4 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(ProfileDeletedFailed(error.toString()));
     }
   }
-
 }
-
-

@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/cubits/get_sub_categories_cubit/get_sub_categories_cubit.dart';
 import 'package:vegesea/layout/all_products/products_screen.dart';
-import 'package:vegesea/layout/home/widgets/categories_list.dart';
 import 'package:vegesea/layout/home/widgets/popular_deals_grid.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
 
@@ -18,8 +16,6 @@ import 'package:vegesea/shared/shared/constants.dart';
 
 import '../../../shared/shared/app_localization.dart';
 import '../../../shared/shared/helper/quantity_provider.dart';
-import '../../Auth/login.dart';
-import '../../Auth/register.dart';
 import '../../product_screen/product_screen.dart';
 
 class SubCategoriesGrid extends StatefulWidget {

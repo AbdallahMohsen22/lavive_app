@@ -10,19 +10,19 @@ import '../models/user_model.dart';
 
 class LoginController with ChangeNotifier {
   // object
-  var _googleSignIn = GoogleSignIn();
+  final _googleSignIn = GoogleSignIn();
   GoogleSignInAccount? googleSignInAccount;
   UserDetails? userDetails;
 
   // fucntion for google login
   googleLogin(BuildContext context) async {
     try {
-      this.googleSignInAccount = await _googleSignIn.signIn();
-      if (this.googleSignInAccount != null) {
-        this.userDetails = UserDetails(
-          displayName: this.googleSignInAccount!.displayName,
-          email: this.googleSignInAccount!.email,
-          photoURL: this.googleSignInAccount!.photoUrl,
+      googleSignInAccount = await _googleSignIn.signIn();
+      if (googleSignInAccount != null) {
+        userDetails = UserDetails(
+          displayName: googleSignInAccount!.displayName,
+          email: googleSignInAccount!.email,
+          photoURL: googleSignInAccount!.photoUrl,
         );
         log("Google Sign-In Success: ${userDetails!.displayName}");
         log("Google Sign-In Success: ${userDetails!.email}");
@@ -60,7 +60,7 @@ class LoginController with ChangeNotifier {
         fields: "email, name, picture",
       );
 
-      this.userDetails = new UserDetails(
+      userDetails = UserDetails(
         displayName: requestData["name"],
         email: requestData["email"],
         photoURL: requestData["picture"]["data"]["url"] ?? " ",
@@ -88,7 +88,7 @@ class LoginController with ChangeNotifier {
   // logout
 
   logout() async {
-    this.googleSignInAccount = await _googleSignIn.signOut();
+    googleSignInAccount = await _googleSignIn.signOut();
     await FacebookAuth.i.logOut();
     userDetails = null;
     notifyListeners();

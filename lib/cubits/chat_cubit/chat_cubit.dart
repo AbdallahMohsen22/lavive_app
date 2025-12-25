@@ -21,9 +21,9 @@ class ChatCubit extends Cubit<ChatState> {
 
     try {
       await pusher.init(
-          apiKey: "4250082417d7779da2b1", // Replace with your Pusher app key
-          cluster: "eu", // Replace with your Pusher cluster
-          authEndpoint: "$BASE_URL/chat",
+        apiKey: "4250082417d7779da2b1", // Replace with your Pusher app key
+        cluster: "eu", // Replace with your Pusher cluster
+        authEndpoint: "$BASE_URL/chat",
         onConnectionStateChange: (currentState, previousState) {
           print("Pusher connection state: $currentState");
           if (currentState == 'DISCONNECTED') {
@@ -44,7 +44,8 @@ class ChatCubit extends Cubit<ChatState> {
         channelName: 'admin_channel',
         onEvent: (event) {
           print("Event received: ${event.data}");
-          if (event.eventName == 'admin_event') { // Match the backend event name
+          if (event.eventName == 'admin_event') {
+            // Match the backend event name
             print("Event data: ${event.data}");
             // Fetch updated chat messages when a new message is received
             getMyChat();
@@ -70,8 +71,12 @@ class ChatCubit extends Cubit<ChatState> {
           createdAt: DateTime.now().toString(),
         );
 
-        final updatedMessages = [...?currentState.myChat.data?.messages, newMessage];
-        final updatedData = currentState.myChat.data?.copyWith(messages: updatedMessages);
+        final updatedMessages = [
+          ...?currentState.myChat.data?.messages,
+          newMessage
+        ];
+        final updatedData =
+            currentState.myChat.data?.copyWith(messages: updatedMessages);
         final updatedChat = currentState.myChat.copyWith(data: updatedData);
 
         emit(GetMyChatSuccess(myChat: updatedChat));

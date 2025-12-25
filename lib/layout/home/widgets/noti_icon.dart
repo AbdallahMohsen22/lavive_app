@@ -41,7 +41,7 @@ class _NotiIconState extends State<NotiIcon> {
             ],
           );
         } else {
-          return  Stack(
+          return Stack(
             children: [
               Icon(
                 Icons.notifications,

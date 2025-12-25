@@ -12,10 +12,11 @@ import '../root_view.dart';
 class ProfileCompletionScreen extends StatefulWidget {
   final UserModel user;
 
-  const ProfileCompletionScreen({Key? key, required this.user}) : super(key: key);
+  const ProfileCompletionScreen({super.key, required this.user});
 
   @override
-  _ProfileCompletionScreenState createState() => _ProfileCompletionScreenState();
+  _ProfileCompletionScreenState createState() =>
+      _ProfileCompletionScreenState();
 }
 
 class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
@@ -26,7 +27,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Complete Your Profile"),
+        title: const Text("Complete Your Profile"),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -48,8 +49,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                   return null;
                 },
               ),
-              SizedBox(height: 20),
-
+              const SizedBox(height: 20),
               defaultButton(
                 function: () {
                   if (_formKey.currentState!.validate()) {
@@ -59,8 +59,7 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     // Save the updated user profile (you can call your backend API here)
                     // For now, just navigate to the root view
                     BlocProvider.of<ProfileCubit>(context).updateProfile(
-                    UserModel(
-                      phone: _phoneController.text), "");
+                        UserModel(phone: _phoneController.text), "");
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
                         builder: (context) => const RootView(),
@@ -68,7 +67,8 @@ class _ProfileCompletionScreenState extends State<ProfileCompletionScreen> {
                     );
                   }
                 },
-                text: AppLocalizations.of(context).translate("save_and_continue"),
+                text:
+                    AppLocalizations.of(context).translate("save_and_continue"),
               ),
             ],
           ),

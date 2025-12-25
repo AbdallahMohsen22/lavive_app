@@ -1,17 +1,13 @@
-import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:hive/hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/cubits/cart_cubit/cart_cubit.dart';
 import 'package:vegesea/layout/cart/success_view.dart';
 import 'package:vegesea/layout/orders/orders_screen.dart';
-import 'package:vegesea/layout/orders/payment_form_screen.dart';
 import 'package:vegesea/layout/orders/shipping_address_screen.dart';
 import 'package:vegesea/layout/orders/webview_screen.dart';
 import 'package:vegesea/services/address_services.dart';
@@ -1305,7 +1301,7 @@ class CartItemTile extends StatelessWidget {
     final responsiveUnit = constraints.maxWidth;
 
     return Card(
-      margin: EdgeInsets.symmetric(
+      margin: const EdgeInsets.symmetric(
         vertical: 8,
         horizontal: 0, // Parent has padding
       ),
@@ -1356,7 +1352,7 @@ class CartItemTile extends StatelessWidget {
                     ),
                   ),
                   if (data.isPackaging == 1) ...[
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -1365,7 +1361,7 @@ class CartItemTile extends StatelessWidget {
                           size: responsiveUnit * 0.035,
                           color: Colors.blue,
                         ),
-                        SizedBox(width: 4),
+                        const SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             AppLocalizations.of(context)
@@ -1381,7 +1377,7 @@ class CartItemTile extends StatelessWidget {
                       ],
                     ),
                   ],
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     '${itemPrice.toStringAsFixed(2)} LE',
                     style: TextStyle(
@@ -1395,7 +1391,7 @@ class CartItemTile extends StatelessWidget {
             // Quantity and Actions
             // Using a Column here if horizontal space is tight, or just a compact Row
             // Let's try to keep it in a Row but cleaner.
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,

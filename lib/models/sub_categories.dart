@@ -1,4 +1,3 @@
-
 import 'package:vegesea/models/sub_products_model.dart';
 
 class SubCategoriesModel {
@@ -45,23 +44,23 @@ class Data {
   List<SubCategories>? subCategories;
   List<Products>? products;
 
-  Data(
-      {this.id,
-      this.titleEn,
-      this.titleAr,
-      this.photo,
-      this.backgroundPhoto,
-      this.color,
-      this.active,
-      this.displayOrder,
-      this.createdAt,
-      this.updatedAt,
-      this.deletedAt,
-      this.timeLimit,
-      this.myTitle,
-      this.subCategories,
-        this.products,
-      });
+  Data({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.photo,
+    this.backgroundPhoto,
+    this.color,
+    this.active,
+    this.displayOrder,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+    this.timeLimit,
+    this.myTitle,
+    this.subCategories,
+    this.products,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];

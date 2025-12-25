@@ -24,134 +24,134 @@ class _OnBoarding2State extends State<OnBoarding2> {
 
     return Scaffold(
         body: Stack(
-          children: [
-            const Image(
-              image: AssetImage('assets/images/boarding.png'),
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: width * 0.05,
-                vertical: height * 0.03,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        const Image(
+          image: AssetImage('assets/images/boarding.png'),
+          width: double.infinity,
+          height: double.infinity,
+          fit: BoxFit.cover,
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: width * 0.05,
+            vertical: height * 0.03,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Text(
-                              style: TextStyle(
-                                fontSize: width * 0.04,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              AppLocalizations.of(context).translate("language")),
-                          LanguageSwitcher(),
-                        ],
-                      ),
+                      Text(
+                          style: TextStyle(
+                            fontSize: width * 0.04,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          AppLocalizations.of(context).translate("language")),
+                      const LanguageSwitcher(),
                     ],
                   ),
-                  SizedBox(
-                    height: height * 0.15,
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Image.asset(
-                      'assets/images/Group.png',
-                      height: height * 0.35,
-                      width: width * 0.8,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  SizedBox(
-                    height: height * 0.06,
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          Text(
-                            AppLocalizations.of(context).translate('on2'),
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: const Color(0xFF303733),
-                                  fontSize: 28.sp,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          SizedBox(
-                            height: height * 0.01,
-                          ),
-                          Text(
-                            AppLocalizations.of(context).translate('on22'),
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.lato(
-                              textStyle: TextStyle(
-                                  color: const Color(0xFF303733),
-                                  fontSize: 22.sp,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          SizedBox(
-                            height: height * 0.03,
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/images/img_2.png',
-                                height: width * 0.025,
-                                width: width * 0.025,
-                              ),
-                              SizedBox(
-                                width: width * 0.02,
-                              ),
-                              Image.asset(
-                                'assets/images/img_1.png',
-                                height: width * 0.025,
-                                width: width * 0.025,
-                              ),
-                            ],
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                  Container(
-                    width: double.infinity,
-                    height: height * 0.085,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(width * 0.05),
-                      color: kMainColor,
-                    ),
-                    child: TextButton(
-                        onPressed: () async {
-                          navigateAndFinish(context, const RootView());
-                          isAppOpend = true;
-                          SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                          prefs.setBool("isAppOpend", isAppOpend);
-                        },
-                        child: Text(
-                          AppLocalizations.of(context).translate('get_started'),
-                          style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: const Color(0xFFFFFFFF),
-                                fontSize: width * 0.04,
-                                fontWeight: FontWeight.w700),
-                          ),
-                        )),
-                  )
                 ],
               ),
-            )
-          ],
-        ));
+              SizedBox(
+                height: height * 0.15,
+              ),
+              Expanded(
+                flex: 2,
+                child: Image.asset(
+                  'assets/images/Group.png',
+                  height: height * 0.35,
+                  width: width * 0.8,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              SizedBox(
+                height: height * 0.06,
+              ),
+              Expanded(
+                flex: 2,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Text(
+                        AppLocalizations.of(context).translate('on2'),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              color: const Color(0xFF303733),
+                              fontSize: 28.sp,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      SizedBox(
+                        height: height * 0.01,
+                      ),
+                      Text(
+                        AppLocalizations.of(context).translate('on22'),
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.lato(
+                          textStyle: TextStyle(
+                              color: const Color(0xFF303733),
+                              fontSize: 22.sp,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      SizedBox(
+                        height: height * 0.03,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/img_2.png',
+                            height: width * 0.025,
+                            width: width * 0.025,
+                          ),
+                          SizedBox(
+                            width: width * 0.02,
+                          ),
+                          Image.asset(
+                            'assets/images/img_1.png',
+                            height: width * 0.025,
+                            width: width * 0.025,
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                height: height * 0.085,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(width * 0.05),
+                  color: kMainColor,
+                ),
+                child: TextButton(
+                    onPressed: () async {
+                      navigateAndFinish(context, const RootView());
+                      isAppOpend = true;
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
+                      prefs.setBool("isAppOpend", isAppOpend);
+                    },
+                    child: Text(
+                      AppLocalizations.of(context).translate('get_started'),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: const Color(0xFFFFFFFF),
+                            fontSize: width * 0.04,
+                            fontWeight: FontWeight.w700),
+                      ),
+                    )),
+              )
+            ],
+          ),
+        )
+      ],
+    ));
   }
 }

@@ -21,9 +21,10 @@ final class ProfileFaluire extends ProfileState {
   ProfileFaluire(this.errMessage);
 }
 
-
 final class ProfileDeletedLoading extends ProfileState {}
+
 final class ProfileDeletedSuccess extends ProfileState {}
+
 final class ProfileDeletedFailed extends ProfileState {
   final String errMessage;
   ProfileDeletedFailed(this.errMessage);

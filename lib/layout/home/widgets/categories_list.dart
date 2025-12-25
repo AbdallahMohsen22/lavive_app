@@ -83,8 +83,7 @@ class _CategoriesListState extends State<CategoriesList> {
               },
             ),
           );
-        }
-        else if (state is GetCategoriesSuccess) {
+        } else if (state is GetCategoriesSuccess) {
           final categories = state.categories.data;
           if (categories == null || categories.isEmpty) {
             return const Center(child: Text('No categories available'));
@@ -150,7 +149,8 @@ class _CategoriesListState extends State<CategoriesList> {
           );
         } else if (state is GetCategoriesFaluire) {
           // Check if there are cached categories
-          if (cubit.cachedCategories != null && cubit.cachedCategories!.data!.isNotEmpty) {
+          if (cubit.cachedCategories != null &&
+              cubit.cachedCategories!.data!.isNotEmpty) {
             return GridView.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 childAspectRatio: isPortrait ? 0.6 : 0.8,
@@ -177,7 +177,8 @@ class _CategoriesListState extends State<CategoriesList> {
                     );
                   },
                   child: Container(
-                    margin: EdgeInsets.symmetric(horizontal: size.width * 0.015),
+                    margin:
+                        EdgeInsets.symmetric(horizontal: size.width * 0.015),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -211,31 +212,38 @@ class _CategoriesListState extends State<CategoriesList> {
             final List<Map<String, String>> staticCategories = [
               {
                 "title": "الخضروات",
-                "image": "assets/images/vegetables.png", // Replace with your static image path
+                "image":
+                    "assets/images/vegetables.png", // Replace with your static image path
               },
               {
                 "title": "الخضروات الورقية",
-                "image": "assets/images/leafy_greens.png", // Replace with your static image path
+                "image":
+                    "assets/images/leafy_greens.png", // Replace with your static image path
               },
               {
                 "title": "خضروات جاهزة",
-                "image": "assets/images/prepped_veggies.png", // Replace with your static image path
+                "image":
+                    "assets/images/prepped_veggies.png", // Replace with your static image path
               },
               {
                 "title": "العصائر",
-                "image": "assets/images/juices.png", // Replace with your static image path
+                "image":
+                    "assets/images/juices.png", // Replace with your static image path
               },
               {
                 "title": "أكواب فواكه جاهزة",
-                "image": "assets/images/fruit_cups.png", // Replace with your static image path
+                "image":
+                    "assets/images/fruit_cups.png", // Replace with your static image path
               },
               {
                 "title": "الفواكه",
-                "image": "assets/images/fruits.png", // Replace with your static image path
+                "image":
+                    "assets/images/fruits.png", // Replace with your static image path
               },
               {
                 "title": "السلطات",
-                "image": "assets/images/salt.png", // Replace with your static image path
+                "image":
+                    "assets/images/salt.png", // Replace with your static image path
               },
             ];
 
@@ -265,7 +273,8 @@ class _CategoriesListState extends State<CategoriesList> {
                     );
                   },
                   child: Container(
-                    margin: EdgeInsets.symmetric(horizontal: size.width * 0.015),
+                    margin:
+                        EdgeInsets.symmetric(horizontal: size.width * 0.015),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
