@@ -114,6 +114,7 @@ class _CartScreenState extends State<CartScreen> {
       );
 
       print('createOrder – response ${response.statusCode}');
+      print('createOrder – responseMessage ${response.body}');
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -684,209 +685,183 @@ class _CartScreenState extends State<CartScreen> {
 
                   return LayoutBuilder(
                     builder: (context, constraints) {
-                      return Column(
-                        children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              padding:
-                                  EdgeInsets.all(constraints.maxWidth * 0.05),
-                              child: Column(
-                                children: [
-                                  // Wallet Display Widget - TOP POSITION
-                                  BlocBuilder<WalletCubit, WalletState>(
-                                    builder: (context, walletState) {
-                                      if (walletState is WalletSuccess) {
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                              bottom:
-                                                  constraints.maxHeight * 0.02),
-                                          child: Container(
-                                            padding: EdgeInsets.all(
-                                                constraints.maxWidth * 0.04),
-                                            decoration: BoxDecoration(
-                                              color: kMainColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.blue
-                                                      .withOpacity(0.3),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    const Icon(
-                                                        Icons
-                                                            .account_balance_wallet,
-                                                        color: Colors.white,
-                                                        size: 28),
-                                                    SizedBox(
-                                                        width: constraints
-                                                                .maxWidth *
-                                                            0.03),
-                                                    Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Text(
-                                                          AppLocalizations.of(
-                                                                  context)
-                                                              .translate(
-                                                                  'Wallet Balance'),
-                                                          style:
-                                                              const TextStyle(
-                                                            color:
-                                                                Colors.white70,
-                                                            fontSize: 14,
-                                                          ),
-                                                        ),
-                                                        Text(
-                                                          '${walletState.wallet.balance.toStringAsFixed(2)} LE',
-                                                          style:
-                                                              const TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 18,
-                                                            fontWeight:
-                                                                FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                      return const SizedBox();
-                                    },
-                                  ),
-                                  // StreamBuilder(
-                                  //   stream: Stream.periodic(
-                                  //       const Duration(seconds: 10)),
-                                  //   builder: (context, snapshot) {
-                                  //     return FutureBuilder(
-                                  //       future: _checkCartStock(),
-                                  //       builder: (context, stockSnapshot) {
-                                  //         if (stockSnapshot.hasData &&
-                                  //             stockSnapshot.data == false) {
-                                  //           return Container(
-                                  //             margin: EdgeInsets.only(
-                                  //                 bottom:
-                                  //                     constraints.maxHeight *
-                                  //                         0.02),
-                                  //             padding: EdgeInsets.all(
-                                  //                 constraints.maxWidth * 0.04),
-                                  //             decoration: BoxDecoration(
-                                  //               color: Colors.red.shade50,
-                                  //               borderRadius:
-                                  //                   BorderRadius.circular(12),
-                                  //               border: Border.all(
-                                  //                   color: Colors.red),
-                                  //             ),
-                                  //             child: Row(
-                                  //               children: [
-                                  //                 const Icon(Icons.warning,
-                                  //                     color: Colors.red),
-                                  //                 SizedBox(
-                                  //                     width:
-                                  //                         constraints.maxWidth *
-                                  //                             0.03),
-                                  //                 Expanded(
-                                  //                   child: Text(
-                                  //                     AppLocalizations.of(
-                                  //                             context)
-                                  //                         .translate(
-                                  //                             'Some items in your cart are out of stock or quantity has changed'),
-                                  //                     style: const TextStyle(
-                                  //                       color: Colors.red,
-                                  //                       fontWeight:
-                                  //                           FontWeight.w600,
-                                  //                     ),
-                                  //                   ),
-                                  //                 ),
-                                  //               ],
-                                  //             ),
-                                  //           );
-                                  //         }
-                                  //         return const SizedBox();
-                                  //       },
-                                  //     );
-                                  //   },
-                                  // ),
-                                  // Cart Products List - Give it a fixed height
-                                  SizedBox(
-                                    height: constraints.maxHeight *
-                                        0.6, // Adjust this value as needed
-                                    child: ListView.builder(
-                                      shrinkWrap: true,
-                                      padding: EdgeInsets.zero,
-                                      itemCount: state.products.length,
-                                      itemBuilder: (context, index) {
-                                        final item = state.products[index];
-                                        return CartItemTile(
-                                          data: item.data!,
-                                          onRemove: () {
-                                            context
-                                                .read<CartCubit>()
-                                                .removeProduct(item);
-                                          },
-                                          onQuantityChange: (change) {
-                                            context
-                                                .read<CartCubit>()
-                                                .updateQuantity(item, change);
-                                          },
-                                          constraints: constraints,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  // Notes Section
-                                  Container(
-                                    padding: EdgeInsets.all(
-                                        constraints.maxWidth * 0.04),
-                                    margin: EdgeInsets.only(
+                      return SingleChildScrollView(
+                        padding: EdgeInsets.all(constraints.maxWidth * 0.05),
+                        child: Column(
+                          children: [
+                            // Wallet Display Widget - TOP POSITION
+                            BlocBuilder<WalletCubit, WalletState>(
+                              builder: (context, walletState) {
+                                if (walletState is WalletSuccess) {
+                                  return Padding(
+                                    padding: EdgeInsets.only(
                                         bottom: constraints.maxHeight * 0.02),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('notes'),
-                                          style: GoogleFonts.lato(
-                                            textStyle: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.04,
-                                              fontWeight: FontWeight.w700,
-                                            ),
+                                    child: Container(
+                                      padding: EdgeInsets.all(
+                                          constraints.maxWidth * 0.04),
+                                      decoration: BoxDecoration(
+                                        color: kMainColor,
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.blue.withOpacity(0.3),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 4),
                                           ),
-                                        ),
-                                        SizedBox(
-                                            height:
-                                                constraints.maxHeight * 0.01),
-                                        TextField(
-                                          controller: notesController,
-                                          maxLines: 1,
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              const Icon(
+                                                  Icons.account_balance_wallet,
+                                                  color: Colors.white,
+                                                  size: 28),
+                                              SizedBox(
+                                                  width: constraints.maxWidth *
+                                                      0.03),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    AppLocalizations.of(context)
+                                                        .translate(
+                                                            'Wallet Balance'),
+                                                    style: const TextStyle(
+                                                      color: Colors.white70,
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '${walletState.wallet.balance.toStringAsFixed(2)} LE',
+                                                    style: const TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 18,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return const SizedBox();
+                              },
+                            ),
+                            // Cart Products List
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: EdgeInsets.zero,
+                              itemCount: state.products.length,
+                              itemBuilder: (context, index) {
+                                final item = state.products[index];
+                                return CartItemTile(
+                                  data: item.data!,
+                                  onRemove: () {
+                                    context
+                                        .read<CartCubit>()
+                                        .removeProduct(item);
+                                  },
+                                  onQuantityChange: (change) {
+                                    context
+                                        .read<CartCubit>()
+                                        .updateQuantity(item, change);
+                                  },
+                                  constraints: constraints,
+                                );
+                              },
+                            ),
+                            // Notes Section
+                            Container(
+                              padding:
+                                  EdgeInsets.all(constraints.maxWidth * 0.04),
+                              margin: EdgeInsets.only(
+                                  top: constraints.maxHeight * 0.02,
+                                  bottom: constraints.maxHeight * 0.02),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('notes'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.04,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                      height: constraints.maxHeight * 0.01),
+                                  TextField(
+                                    controller: notesController,
+                                    maxLines: 1,
+                                    decoration: InputDecoration(
+                                      hintText: AppLocalizations.of(context)
+                                          .translate('add order description'),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      contentPadding: EdgeInsets.symmetric(
+                                        horizontal: constraints.maxWidth * 0.03,
+                                        vertical: constraints.maxHeight * 0.015,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Promo Code Section
+                            Container(
+                              padding:
+                                  EdgeInsets.all(constraints.maxWidth * 0.04),
+                              margin: EdgeInsets.only(
+                                  bottom: constraints.maxHeight * 0.02),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('have a promo code'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.04,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                      height: constraints.maxHeight * 0.01),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextField(
+                                          controller: promoCodeController,
+                                          enabled: !isPromoCodeApplied,
                                           decoration: InputDecoration(
                                             hintText: AppLocalizations.of(
                                                     context)
-                                                .translate(
-                                                    'add order description'),
+                                                .translate('enter promo code'),
                                             border: OutlineInputBorder(
                                               borderRadius:
                                                   BorderRadius.circular(8),
@@ -902,478 +877,354 @@ class _CartScreenState extends State<CartScreen> {
                                             ),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  // Promo Code Section
-                                  Container(
-                                    padding: EdgeInsets.all(
-                                        constraints.maxWidth * 0.04),
-                                    margin: EdgeInsets.only(
-                                        bottom: constraints.maxHeight * 0.02),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('have a promo code'),
-                                          style: GoogleFonts.lato(
-                                            textStyle: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.04,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        SizedBox(
-                                            height:
-                                                constraints.maxHeight * 0.01),
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: TextField(
-                                                controller: promoCodeController,
-                                                enabled: !isPromoCodeApplied,
-                                                decoration: InputDecoration(
-                                                  hintText: AppLocalizations.of(
-                                                          context)
-                                                      .translate(
-                                                          'enter promo code'),
-                                                  border: OutlineInputBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            8),
-                                                  ),
-                                                  filled: true,
-                                                  fillColor: Colors.white,
-                                                  contentPadding:
-                                                      EdgeInsets.symmetric(
-                                                    horizontal:
-                                                        constraints.maxWidth *
-                                                            0.03,
-                                                    vertical:
-                                                        constraints.maxHeight *
-                                                            0.015,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                            SizedBox(
-                                                width: constraints.maxWidth *
-                                                    0.02),
-                                            isPromoCodeApplied
-                                                ? IconButton(
-                                                    icon: const Icon(
-                                                        Icons.close,
-                                                        color: Colors.red),
-                                                    onPressed: () {
-                                                      showDialog(
-                                                        context: context,
-                                                        builder: (context) =>
-                                                            AlertDialog(
-                                                          title: Text(
-                                                            AppLocalizations.of(
-                                                                    context)
-                                                                .translate(
-                                                                    'Remove Promo Code?'),
-                                                            style:
-                                                                const TextStyle(
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold,
-                                                            ),
-                                                          ),
-                                                          content: Text(
-                                                            AppLocalizations.of(
-                                                                    context)
-                                                                .translate(
-                                                                    'This promo code can only be used once. If you remove it now, you won\'t be able to apply it again.'),
-                                                          ),
-                                                          actions: [
-                                                            TextButton(
-                                                              onPressed: () =>
-                                                                  Navigator.pop(
-                                                                      context),
-                                                              child: Text(
-                                                                AppLocalizations.of(
-                                                                        context)
-                                                                    .translate(
-                                                                        'Cancel'),
-                                                                style: const TextStyle(
-                                                                    color: Colors
-                                                                        .grey),
-                                                              ),
-                                                            ),
-                                                            TextButton(
-                                                              onPressed: () {
-                                                                Navigator.pop(
-                                                                    context);
-                                                                setState(() {
-                                                                  isPromoCodeApplied =
-                                                                      false;
-                                                                  appliedPromoCode =
-                                                                      null;
-                                                                  promoCodeController
-                                                                      .clear();
-                                                                });
-                                                              },
-                                                              child: Text(
-                                                                AppLocalizations.of(
-                                                                        context)
-                                                                    .translate(
-                                                                        'Remove'),
-                                                                style: const TextStyle(
-                                                                    color: Colors
-                                                                        .red),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      );
-                                                    },
-                                                  )
-                                                : ElevatedButton(
-                                                    onPressed:
-                                                        isValidatingPromoCode
-                                                            ? null
-                                                            : _validatePromoCode,
-                                                    style: ElevatedButton
-                                                        .styleFrom(
-                                                      backgroundColor:
-                                                          kMainColor,
-                                                      padding:
-                                                          EdgeInsets.symmetric(
-                                                        horizontal: constraints
-                                                                .maxWidth *
-                                                            0.04,
-                                                        vertical: constraints
-                                                                .maxHeight *
-                                                            0.015,
+                                      ),
+                                      SizedBox(
+                                          width: constraints.maxWidth * 0.02),
+                                      isPromoCodeApplied
+                                          ? IconButton(
+                                              icon: const Icon(Icons.close,
+                                                  color: Colors.red),
+                                              onPressed: () {
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (context) =>
+                                                      AlertDialog(
+                                                    title: Text(
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .translate(
+                                                              'Remove Promo Code?'),
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                       ),
                                                     ),
-                                                    child: isValidatingPromoCode
-                                                        ? const SizedBox(
-                                                            width: 20,
-                                                            height: 20,
-                                                            child:
-                                                                CircularProgressIndicator(
-                                                              strokeWidth: 2,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
-                                                          )
-                                                        : Text(
-                                                            AppLocalizations.of(
-                                                                    context)
-                                                                .translate(
-                                                                    'apply'),
-                                                            style:
-                                                                const TextStyle(
-                                                                    color: Colors
-                                                                        .white),
-                                                          ),
+                                                    content: Text(
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .translate(
+                                                              'This promo code can only be used once. If you remove it now, you won\'t be able to apply it again.'),
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                                context),
+                                                        child: Text(
+                                                          AppLocalizations.of(
+                                                                  context)
+                                                              .translate(
+                                                                  'Cancel'),
+                                                          style:
+                                                              const TextStyle(
+                                                                  color: Colors
+                                                                      .grey),
+                                                        ),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () {
+                                                          Navigator.pop(
+                                                              context);
+                                                          setState(() {
+                                                            isPromoCodeApplied =
+                                                                false;
+                                                            appliedPromoCode =
+                                                                null;
+                                                            promoCodeController
+                                                                .clear();
+                                                          });
+                                                        },
+                                                        child: Text(
+                                                          AppLocalizations.of(
+                                                                  context)
+                                                              .translate(
+                                                                  'Remove'),
+                                                          style:
+                                                              const TextStyle(
+                                                                  color: Colors
+                                                                      .red),
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                          ],
-                                        ),
-                                        if (isPromoCodeApplied &&
-                                            appliedPromoCode != null)
-                                          Padding(
-                                            padding: EdgeInsets.only(
-                                                top: constraints.maxHeight *
-                                                    0.01),
-                                            child: Row(
-                                              children: [
-                                                const Icon(Icons.check_circle,
-                                                    color: Colors.green,
-                                                    size: 16),
-                                                SizedBox(
-                                                    width:
-                                                        constraints.maxWidth *
-                                                            0.02),
-                                                Text(
-                                                  '${appliedPromoCode!.discountValue}% ${AppLocalizations.of(context).translate('discount applied')}',
-                                                  style: TextStyle(
-                                                    color: Colors.green,
-                                                    fontSize:
-                                                        constraints.maxWidth *
-                                                            0.035,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
+                                                );
+                                              },
+                                            )
+                                          : ElevatedButton(
+                                              onPressed: isValidatingPromoCode
+                                                  ? null
+                                                  : _validatePromoCode,
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: kMainColor,
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal:
+                                                      constraints.maxWidth *
+                                                          0.04,
+                                                  vertical:
+                                                      constraints.maxHeight *
+                                                          0.015,
                                                 ),
-                                              ],
+                                              ),
+                                              child: isValidatingPromoCode
+                                                  ? const SizedBox(
+                                                      width: 20,
+                                                      height: 20,
+                                                      child:
+                                                          CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                        color: Colors.white,
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .translate('apply'),
+                                                      style: const TextStyle(
+                                                          color: Colors.white),
+                                                    ),
                                             ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                  // Price Summary
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        AppLocalizations.of(context)
-                                            .translate('Subtotal'),
-                                        style: GoogleFonts.lato(
-                                          textStyle: TextStyle(
-                                            fontSize:
-                                                constraints.maxWidth * 0.045,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        '${context.read<CartCubit>().totalPrice} LE',
-                                        style: TextStyle(
-                                          fontSize:
-                                              constraints.maxWidth * 0.045,
-                                          fontWeight: FontWeight.w600,
-                                          decoration: isPromoCodeApplied
-                                              ? TextDecoration.lineThrough
-                                              : null,
-                                          color: isPromoCodeApplied
-                                              ? Colors.grey
-                                              : Colors.black,
-                                        ),
-                                      ),
                                     ],
                                   ),
-                                  if (isPromoCodeApplied) ...[
-                                    SizedBox(
-                                        height: constraints.maxHeight * 0.01),
-                                    Row(
+                                  if (isPromoCodeApplied &&
+                                      appliedPromoCode != null)
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                          top: constraints.maxHeight * 0.01),
+                                      child: Row(
+                                        children: [
+                                          const Icon(Icons.check_circle,
+                                              color: Colors.green, size: 16),
+                                          SizedBox(
+                                              width:
+                                                  constraints.maxWidth * 0.02),
+                                          Text(
+                                            '${appliedPromoCode!.discountValue}% ${AppLocalizations.of(context).translate('discount applied')}',
+                                            style: TextStyle(
+                                              color: Colors.green,
+                                              fontSize:
+                                                  constraints.maxWidth * 0.035,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            // Price Summary
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context)
+                                      .translate('Subtotal'),
+                                  style: GoogleFonts.lato(
+                                    textStyle: TextStyle(
+                                      fontSize: constraints.maxWidth * 0.045,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                                Text(
+                                  '${context.read<CartCubit>().totalPrice} LE',
+                                  style: TextStyle(
+                                    fontSize: constraints.maxWidth * 0.045,
+                                    fontWeight: FontWeight.w600,
+                                    decoration: isPromoCodeApplied
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: isPromoCodeApplied
+                                        ? Colors.grey
+                                        : Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (isPromoCodeApplied) ...[
+                              SizedBox(height: constraints.maxHeight * 0.01),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('Discount'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.045,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.green,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '- ${_calculateDiscountAmount().toStringAsFixed(2)} LE',
+                                    style: TextStyle(
+                                      fontSize: constraints.maxWidth * 0.045,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.green,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            // Wallet Deduction Section
+                            BlocBuilder<WalletCubit, WalletState>(
+                              builder: (context, walletState) {
+                                if (walletState is WalletSuccess &&
+                                    _getWalletDeduction() > 0) {
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                        top: constraints.maxHeight * 0.01),
+                                    child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('Discount'),
-                                          style: GoogleFonts.lato(
-                                            textStyle: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.045,
-                                              fontWeight: FontWeight.w700,
-                                              color: Colors.green,
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                                Icons.account_balance_wallet,
+                                                color: Colors.blue,
+                                                size: 18),
+                                            SizedBox(
+                                                width: constraints.maxWidth *
+                                                    0.02),
+                                            Text(
+                                              AppLocalizations.of(context)
+                                                  .translate(
+                                                      'Wallet Deduction'),
+                                              style: GoogleFonts.lato(
+                                                textStyle: TextStyle(
+                                                  fontSize:
+                                                      constraints.maxWidth *
+                                                          0.045,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Colors.blue,
+                                                ),
+                                              ),
                                             ),
-                                          ),
+                                          ],
                                         ),
                                         Text(
-                                          '- ${_calculateDiscountAmount().toStringAsFixed(2)} LE',
+                                          '- ${_getWalletDeduction().toStringAsFixed(2)} LE',
                                           style: TextStyle(
                                             fontSize:
                                                 constraints.maxWidth * 0.045,
                                             fontWeight: FontWeight.w600,
-                                            color: Colors.green,
+                                            color: Colors.blue,
                                           ),
                                         ),
                                       ],
                                     ),
-                                  ],
-                                  // Wallet Deduction Section
-                                  BlocBuilder<WalletCubit, WalletState>(
-                                    builder: (context, walletState) {
-                                      if (walletState is WalletSuccess &&
-                                          _getWalletDeduction() > 0) {
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                              top:
-                                                  constraints.maxHeight * 0.01),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  const Icon(
-                                                      Icons
-                                                          .account_balance_wallet,
-                                                      color: Colors.blue,
-                                                      size: 18),
-                                                  SizedBox(
-                                                      width:
-                                                          constraints.maxWidth *
-                                                              0.02),
-                                                  Text(
-                                                    AppLocalizations.of(context)
-                                                        .translate(
-                                                            'Wallet Deduction'),
-                                                    style: GoogleFonts.lato(
-                                                      textStyle: TextStyle(
-                                                        fontSize: constraints
-                                                                .maxWidth *
-                                                            0.045,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color: Colors.blue,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              Text(
-                                                '- ${_getWalletDeduction().toStringAsFixed(2)} LE',
-                                                style: TextStyle(
-                                                  fontSize:
-                                                      constraints.maxWidth *
-                                                          0.045,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: Colors.blue,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }
-                                      return const SizedBox();
-                                    },
-                                  ),
-                                  SizedBox(
-                                      height: constraints.maxHeight * 0.01),
-                                  // Final Total Section
-                                  if (isPromoCodeApplied ||
-                                      _getWalletDeduction() > 0) ...[
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('Total to Pay'),
-                                          style: GoogleFonts.lato(
-                                            textStyle: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.05,
-                                              fontWeight: FontWeight.w900,
-                                              color: kMainColor,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${_getAmountToPay().toStringAsFixed(2)} LE',
-                                          style: TextStyle(
-                                            fontSize:
-                                                constraints.maxWidth * 0.05,
-                                            fontWeight: FontWeight.w900,
-                                            color: kMainColor,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ] else ...[
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('Shipping fees'),
-                                          style: GoogleFonts.lato(
-                                            textStyle: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.045,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${0} LE',
-                                          style: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.045,
-                                              fontWeight: FontWeight.w600),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('Total'),
-                                          style: GoogleFonts.lato(
-                                            textStyle: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.045,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${context.read<CartCubit>().totalPrice} LE',
-                                          style: TextStyle(
-                                              fontSize:
-                                                  constraints.maxWidth * 0.045,
-                                              fontWeight: FontWeight.w600),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                  SizedBox(
-                                      height: constraints.maxHeight * 0.02),
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 20),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          flex: 7,
-                                          child: defaultButton(
-                                            function: () async {
-                                              // _showAddressSelectionBottomSheet(
-                                              //     context, true);
-                                              bool stockAvailable =
-                                                  await checkStockAvailability();
-                                              if (stockAvailable) {
-                                                _showAddressSelectionBottomSheet(
-                                                    context, true);
-                                              }
-                                            },
-                                            text: AppLocalizations.of(context)
-                                                .translate('CheckOut'),
-                                          ),
-                                        ),
-                                      ],
+                                  );
+                                }
+                                return const SizedBox();
+                              },
+                            ),
+                            SizedBox(height: constraints.maxHeight * 0.01),
+                            // Final Total Section
+                            if (isPromoCodeApplied ||
+                                _getWalletDeduction() > 0) ...[
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('Total to Pay'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.05,
+                                        fontWeight: FontWeight.w900,
+                                        color: kMainColor,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 40),
-                                  // const SizedBox(height: 20),
+                                  Text(
+                                    '${_getAmountToPay().toStringAsFixed(2)} LE',
+                                    style: TextStyle(
+                                      fontSize: constraints.maxWidth * 0.05,
+                                      fontWeight: FontWeight.w900,
+                                      color: kMainColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ] else ...[
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('Shipping fees'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.045,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${0} LE',
+                                    style: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.045,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('Total'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.045,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${context.read<CartCubit>().totalPrice} LE',
+                                    style: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.045,
+                                        fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            SizedBox(height: constraints.maxHeight * 0.02),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 20),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 7,
+                                    child: defaultButton(
+                                      function: () async {
+                                        // _showAddressSelectionBottomSheet(
+                                        //     context, true);
+                                        bool stockAvailable =
+                                            await checkStockAvailability();
+                                        if (stockAvailable) {
+                                          _showAddressSelectionBottomSheet(
+                                              context, true);
+                                        }
+                                      },
+                                      text: AppLocalizations.of(context)
+                                          .translate('CheckOut'),
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                          // // Fixed Checkout Button at bottom
-                          // Container(
-                          //   padding: EdgeInsets.symmetric(
-                          //     horizontal: constraints.maxWidth * 0.05,
-                          //     vertical: 12,
-                          //   ),
-                          //   decoration: BoxDecoration(
-                          //     // color: Colors.white,
-                          //     boxShadow: [
-                          //       BoxShadow(
-                          //         color: Colors.black.withOpacity(0.1),
-                          //         blurRadius: 8,
-                          //         offset: const Offset(0, -2),
-                          //       ),
-                          //     ],
-                          //   ),
-                          //   child: SafeArea(
-                          //     child: defaultButton(
-                          //       function: () {
-                          //         _showAddressSelectionBottomSheet(
-                          //             context, true);
-                          //       },
-                          //       text: AppLocalizations.of(context)
-                          //           .translate('CheckOut'),
-                          //     ),
-                          //   ),
-                          // ),
-                        ],
+                            const SizedBox(height: 80),
+                          ],
+                        ),
                       );
                     },
                   );
@@ -1450,26 +1301,47 @@ class CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     int quantity = data.quantity ?? 1;
     double itemPrice = (double.tryParse(data.price ?? '0') ?? 0.0) * quantity;
+    // Use smaller of width/height for icon sizing to avoid huge icons on tablets if constraints are weird
+    final responsiveUnit = constraints.maxWidth;
 
     return Card(
       margin: EdgeInsets.symmetric(
-        vertical: constraints.maxHeight * 0.01,
-        horizontal: constraints.maxWidth * 0.02,
+        vertical: 8,
+        horizontal: 0, // Parent has padding
       ),
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: EdgeInsets.all(constraints.maxWidth * 0.02),
+        padding: EdgeInsets.all(responsiveUnit * 0.02),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            data.photo != null && data.photo!.isNotEmpty
-                ? Image.network(
-                    data.photo!,
-                    width: constraints.maxWidth * 0.20,
-                    height: constraints.maxWidth * 0.20,
-                    fit: BoxFit.cover,
-                  )
-                : Icon(Icons.image, size: constraints.maxWidth * 0.15),
-            SizedBox(width: constraints.maxWidth * 0.03),
+            // Product Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: data.photo != null && data.photo!.isNotEmpty
+                  ? Image.network(
+                      data.photo!,
+                      width: responsiveUnit * 0.20,
+                      height: responsiveUnit * 0.20,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        width: responsiveUnit * 0.20,
+                        height: responsiveUnit * 0.20,
+                        color: Colors.grey[200],
+                        child: Icon(Icons.image, size: responsiveUnit * 0.1),
+                      ),
+                    )
+                  : Container(
+                      width: responsiveUnit * 0.20,
+                      height: responsiveUnit * 0.20,
+                      color: Colors.grey[200],
+                      child: Icon(Icons.image, size: responsiveUnit * 0.1),
+                    ),
+            ),
+            SizedBox(width: responsiveUnit * 0.03),
+
+            // Product Details
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1479,26 +1351,27 @@ class CartItemTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: constraints.maxWidth * 0.04,
+                      fontSize: responsiveUnit * 0.04,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  if (data.isPackaging == 1)
+                  if (data.isPackaging == 1) ...[
+                    SizedBox(height: 4),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.inventory,
-                          size: constraints.maxWidth * 0.035,
+                          size: responsiveUnit * 0.035,
                           color: Colors.blue,
                         ),
-                        SizedBox(width: constraints.maxWidth * 0.01),
+                        SizedBox(width: 4),
                         Flexible(
                           child: Text(
                             AppLocalizations.of(context)
                                 .translate('Vacuum Packed'),
                             style: TextStyle(
-                              fontSize: constraints.maxWidth * 0.03,
+                              fontSize: responsiveUnit * 0.03,
                               color: Colors.blue,
                               fontStyle: FontStyle.italic,
                             ),
@@ -1507,55 +1380,67 @@ class CartItemTile extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ],
+                  SizedBox(height: 4),
                   Text(
                     '${itemPrice.toStringAsFixed(2)} LE',
-                    style: TextStyle(fontSize: constraints.maxWidth * 0.04),
+                    style: TextStyle(
+                        fontSize: responsiveUnit * 0.04,
+                        fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
             ),
-            Row(
+
+            // Quantity and Actions
+            // Using a Column here if horizontal space is tight, or just a compact Row
+            // Let's try to keep it in a Row but cleaner.
+            SizedBox(width: 4),
+            Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                SizedBox(
-                  width: constraints.maxWidth * 0.25,
+                // Quantity Row
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
-                        onPressed: () => onQuantityChange(-1),
-                        icon: Icon(
-                          Icons.remove_circle_outline,
-                          size: constraints.maxWidth * 0.06,
-                        ),
+                      InkWell(
+                        onTap: () => onQuantityChange(-1),
+                        child: Icon(Icons.remove, size: responsiveUnit * 0.05),
                       ),
-                      Flexible(
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Text(
                           '$quantity',
                           style: TextStyle(
-                            fontSize: constraints.maxWidth * 0.04,
+                            fontSize: responsiveUnit * 0.04,
+                            fontWeight: FontWeight.bold,
                           ),
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      IconButton(
-                        onPressed: () => onQuantityChange(1),
-                        icon: Icon(
-                          Icons.add_circle_outline,
-                          size: constraints.maxWidth * 0.06,
-                        ),
+                      InkWell(
+                        onTap: () => onQuantityChange(1),
+                        child: Icon(Icons.add, size: responsiveUnit * 0.05),
                       ),
                     ],
                   ),
                 ),
+                // Remove Button
                 IconButton(
                   onPressed: onRemove,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
                   icon: Icon(
-                    Icons.delete,
+                    Icons.delete_outline,
                     color: Colors.red,
-                    size: constraints.maxWidth * 0.06,
+                    size: responsiveUnit * 0.06,
                   ),
                 ),
               ],
