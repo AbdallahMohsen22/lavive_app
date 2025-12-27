@@ -55,6 +55,8 @@ dependencies:
   shimmer: ^3.0.0
   short_navigation: ^1.2.0
   sign_in_button: ^3.2.0
+  talker: ^5.1.9
+  talker_dio_logger: ^5.1.9
   timeline_tile: ^2.0.0
   web_socket_channel: ^3.0.1
   webview_flutter: ^4.10.0

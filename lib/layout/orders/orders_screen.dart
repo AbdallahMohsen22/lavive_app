@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vegesea/layout/Auth/login.dart';
 import 'package:vegesea/layout/orders/order_detail_screen.dart';
@@ -146,11 +147,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ));
           } else if (snapshot.hasData) {
             final orders = snapshot.data!.data;
-            return ListView.builder(
-              itemCount: orders?.length ?? 0,
-              itemBuilder: (context, index) {
-                return OrderItem(order: orders![index]); // عرض الطلب
-              },
+            return Padding(
+              padding: EdgeInsetsGeometry.only(bottom: 80.h),
+              child: ListView.builder(
+                itemCount: orders?.length ?? 0,
+                itemBuilder: (context, index) {
+                  return OrderItem(order: orders![index]); // عرض الطلب
+                },
+              ),
             );
           }
           return Center(
@@ -167,54 +171,54 @@ class OrderItem extends StatelessWidget {
 
   const OrderItem({super.key, required this.order});
 
+  String _getStatusText(BuildContext context, int? status) {
+    switch (status) {
+      case 0:
+        return AppLocalizations.of(context).translate('order canceled');
+      case 1:
+        return AppLocalizations.of(context).translate('placed');
+      case 2:
+        return AppLocalizations.of(context).translate('confirmed');
+      case 3:
+        return AppLocalizations.of(context).translate('shipped');
+      case 4:
+        return AppLocalizations.of(context).translate('out for delivery');
+      case 5:
+        return AppLocalizations.of(context).translate('delivered');
+      default:
+        return AppLocalizations.of(context).translate('unknown status');
+    }
+  }
+
+  Color _getStatusColor(int? status) {
+    switch (status) {
+      case 0:
+        return Colors.red;
+      case 1:
+        return Colors.orange;
+      case 2:
+        return Colors.blue;
+      case 3:
+        return Colors.purple;
+      case 4:
+        return Colors.teal;
+      case 5:
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final statusColor = _getStatusColor(order.status);
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      child: ListTile(
-        title: Text(
-          '${AppLocalizations.of(context).translate("order id")} : ${order.id}',
-          style: GoogleFonts.lato(
-            textStyle: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'ِ${AppLocalizations.of(context).translate("history")}: ${order.createdAt}',
-              style: GoogleFonts.lato(
-                textStyle: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Text(
-              '${AppLocalizations.of(context).translate("price")}: ${order.priceAfterOffer != null && double.tryParse(order.priceAfterOffer ?? '0') != 0 ? '${order.priceAfterOffer}' : '${order.price}'}',
-              style: GoogleFonts.lato(
-                textStyle: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            if (order.address != null)
-              Text(
-                '${AppLocalizations.of(context).translate("address")}: ${order.address!.address}',
-                style: GoogleFonts.lato(
-                  textStyle: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        trailing: const Icon(Icons.arrow_forward),
+      elevation: 2,
+      shadowColor: Colors.black12,
+      margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
         onTap: () {
           Navigator.push(
             context,
@@ -226,6 +230,93 @@ class OrderItem extends StatelessWidget {
             ),
           );
         },
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '#${order.id}',
+                    style: GoogleFonts.lato(
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: kMainColor,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _getStatusText(context, order.status),
+                      style: TextStyle(
+                        color: statusColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24),
+              Row(
+                children: [
+                  const Icon(Icons.calendar_today_outlined,
+                      size: 16, color: Colors.grey),
+                  const SizedBox(width: 8),
+                  Text(
+                    order.createdAt ?? '',
+                    style: const TextStyle(color: Colors.grey, fontSize: 13),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Icon(Icons.location_on_outlined,
+                      size: 16, color: Colors.grey),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      order.address?.address ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${order.productsCount ?? 0} ${AppLocalizations.of(context).translate("products")}',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  Text(
+                    '${order.price} LE',
+                    style: GoogleFonts.lato(
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

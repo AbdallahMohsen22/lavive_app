@@ -12,6 +12,7 @@ import 'package:vegesea/shared/shared/components/components.dart';
 
 import '../../cubits/wallet_cubit/wallet_cubit.dart';
 import '../root_view.dart';
+import 'package:vegesea/models/one_order_model.dart' as one_order;
 
 class OrderDetailScreen extends StatefulWidget {
   final int? orderId;
@@ -195,6 +196,256 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final minutes = (seconds / 60).floor();
     final remainingSeconds = seconds % 60;
     return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
+  }
+
+  List<Widget> _buildProductSections(List<one_order.Products> products) {
+    final packed = products.where((p) => p.pivot?.packaging == 1).toList();
+    final normal = products.where((p) => p.pivot?.packaging != 1).toList();
+
+    List<Widget> sections = [];
+
+    if (packed.isNotEmpty) {
+      sections.add(_buildSectionHeader(
+        AppLocalizations.of(context).translate("Vacuum Packed"),
+        Icons.vibration_outlined,
+        Colors.blue.shade700,
+      ));
+      sections.addAll(packed.map((p) => _buildProductItem(p)));
+      if (normal.isNotEmpty) sections.add(const SizedBox(height: 16));
+    }
+
+    if (normal.isNotEmpty) {
+      sections.add(_buildSectionHeader(
+        AppLocalizations.of(context).translate("Standard"),
+        Icons.inventory_2_outlined,
+        Colors.grey.shade700,
+      ));
+      sections.addAll(normal.map((p) => _buildProductItem(p)));
+    }
+
+    return sections;
+  }
+
+  Widget _buildSectionHeader(String title, IconData icon, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: GoogleFonts.lato(
+              textStyle: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProductItem(one_order.Products product) {
+    bool isPacked = product.pivot?.packaging == 1;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: Colors.grey.shade100),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: product.photo != null && product.photo!.isNotEmpty
+                  ? Image.network(
+                      product.photo!,
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const Icon(Icons.image_not_supported, size: 40),
+                    )
+                  : const Icon(Icons.image_not_supported, size: 40),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.title ?? 'منتج غير معروف',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.lato(
+                      textStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Text(
+                        '${product.pivot?.price ?? product.price} LE',
+                        style: const TextStyle(
+                          color: kMainColor,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (isPacked)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            AppLocalizations.of(context)
+                                .translate("Vacuum Packed"),
+                            style: TextStyle(
+                              color: Colors.blue.shade700,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                'x${product.pivot?.amount ?? 0}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildPriceDetailRows(one_order.Data order) {
+    final packedTotal = order.products
+            ?.where((p) => p.pivot?.packaging == 1)
+            .fold<double>(
+                0,
+                (sum, p) =>
+                    sum +
+                    (double.tryParse(p.pivot?.price ?? '0') ?? 0) *
+                        (p.pivot?.amount ?? 0)) ??
+        0;
+
+    final normalTotal = order.products
+            ?.where((p) => p.pivot?.packaging != 1)
+            .fold<double>(
+                0,
+                (sum, p) =>
+                    sum +
+                    (double.tryParse(p.pivot?.price ?? '0') ?? 0) *
+                        (p.pivot?.amount ?? 0)) ??
+        0;
+
+    bool hasDiscount = (order.promoCodeId != null ||
+        (order.amountPaidUsingWallet != null &&
+            double.tryParse(order.amountPaidUsingWallet ?? '0') != 0));
+
+    List<Widget> rows = [];
+
+    // Subtotal Row
+    rows.add(_buildPriceRow(
+      AppLocalizations.of(context).translate('Subtotal'),
+      '${order.price} LE',
+      isBold: true,
+      strikethrough: hasDiscount,
+    ));
+
+    if (packedTotal > 0) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: _buildPriceRow(
+          '• ${AppLocalizations.of(context).translate("Vacuum Packed")}',
+          '',    //'$packedTotal LE',
+          fontSize: 14,
+          color: Colors.blue.shade700,
+        ),
+      ));
+    }
+
+    if (normalTotal > 0 && packedTotal > 0) {
+      rows.add(Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: _buildPriceRow(
+          '• ${AppLocalizations.of(context).translate("Standard")}',
+          '$normalTotal LE',
+          fontSize: 14,
+          color: Colors.grey.shade700,
+        ),
+      ));
+    }
+
+    return rows;
+  }
+
+  Widget _buildPriceRow(String label, String value,
+      {bool isBold = false,
+      bool strikethrough = false,
+      double fontSize = 16,
+      Color? color}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.lato(
+              textStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.w500,
+                color: color ?? Colors.black87,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
+              decoration: strikethrough ? TextDecoration.lineThrough : null,
+              color: strikethrough ? Colors.grey : (color ?? Colors.black),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -421,59 +672,23 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            AppLocalizations.of(context).translate("products"),
-                            style: GoogleFonts.lato(
-                              textStyle: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
+                          Row(
+                            children: [
+                              const Icon(Icons.shopping_bag_outlined, color: kMainColor),
+                              const SizedBox(width: 8),
+                              Text(
+                                AppLocalizations.of(context).translate("products"),
+                                style: GoogleFonts.lato(
+                                  textStyle: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
-                          ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: order.products?.length ?? 0,
-                            itemBuilder: (context, index) {
-                              final product = order.products![index];
-                              return ListTile(
-                                leading: product.photo != null &&
-                                        product.photo!.isNotEmpty
-                                    ? Image.network(
-                                        product.photo!,
-                                        width: 50,
-                                        height: 50,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) {
-                                          return const Icon(
-                                              Icons.image_not_supported,
-                                              size: 50);
-                                        },
-                                      )
-                                    : const Icon(Icons.image_not_supported,
-                                        size: 50),
-                                title: Text(
-                                  product.title ?? 'منتج غير معروف',
-                                  style: GoogleFonts.lato(
-                                    textStyle: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  '${AppLocalizations.of(context).translate("price")}: ${product.price} LE - ${AppLocalizations.of(context).translate("quantity")}: ${product.pivot?.amount ?? 0}',
-                                  style: GoogleFonts.lato(
-                                    textStyle: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                          const Divider(height: 24),
+                          ..._buildProductSections(order.products ?? []),
                         ],
                       ),
                     ),
@@ -498,12 +713,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             ),
                           ),
                           const SizedBox(height: 12),
+                          ..._buildPriceDetailRows(order),
+
+                          const SizedBox(height: 5),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
                                 AppLocalizations.of(context)
-                                    .translate('Subtotal'),
+                                    .translate('delivery_price'),
                                 style: GoogleFonts.lato(
                                   textStyle: const TextStyle(
                                     fontSize: 16,
@@ -512,26 +730,26 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ),
                               Text(
-                                '${order.price} LE',
+                                '${order.deliveryPrice} LE',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   decoration: (order.promoCodeId != null ||
-                                          (order.amountPaidUsingWallet !=
-                                                  null &&
-                                              double.tryParse(order
-                                                          .amountPaidUsingWallet ??
-                                                      '0') !=
-                                                  0))
+                                      (order.amountPaidUsingWallet !=
+                                          null &&
+                                          double.tryParse(order
+                                              .amountPaidUsingWallet ??
+                                              '0') !=
+                                              0))
                                       ? TextDecoration.lineThrough
                                       : null,
                                   color: (order.promoCodeId != null ||
-                                          (order.amountPaidUsingWallet !=
-                                                  null &&
-                                              double.tryParse(order
-                                                          .amountPaidUsingWallet ??
-                                                      '0') !=
-                                                  0))
+                                      (order.amountPaidUsingWallet !=
+                                          null &&
+                                          double.tryParse(order
+                                              .amountPaidUsingWallet ??
+                                              '0') !=
+                                              0))
                                       ? Colors.grey
                                       : Colors.black,
                                 ),

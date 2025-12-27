@@ -172,5 +172,7 @@
     "Subtotal": "Subtotal",
     "Stock Alert": "Stock Alert",
     "Some items are out of stock or have limited quantity:": "Some items are out of stock or have limited quantity:",
+  "delivery_price": "Delivery price",
+  "Standard": "Standard",
     "cannot_cancel_order": "Cannot cancel order - time expired"
 }

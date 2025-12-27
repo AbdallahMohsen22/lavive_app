@@ -169,7 +169,9 @@
     "Vacuum Packed": "مغلف بتفريغ الهواء",
     "Shipping fees": "رسوم الشحن",
     "Subtotal": "المجموع الفرعي",
+    "Standard": "غير مغلف",
     "Stock Alert": "تنبيه المخزون",
     "Some items are out of stock or have limited quantity:": "بعض المنتجات نفذت أو الكمية محدودة:",
+    "delivery_price": "سعر التوصيل",
     "cannot_cancel_order": "لا يمكن إلغاء الطلب - انتهى الوقت"
 }
