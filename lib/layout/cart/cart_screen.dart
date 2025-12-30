@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dio/dio.dart';
+import 'package:talker_dio_logger/talker_dio_logger.dart';
 import 'package:vegesea/cubits/cart_cubit/cart_cubit.dart';
 import 'package:vegesea/layout/cart/success_view.dart';
 import 'package:vegesea/layout/orders/orders_screen.dart';
@@ -41,80 +43,102 @@ class _CartScreenState extends State<CartScreen> {
   bool isPromoCodeApplied = false;
   bool isValidatingPromoCode = false;
   final TextEditingController notesController = TextEditingController();
+  bool _isCreatingOrder = false; // Prevent duplicate submissions
+
+  // Dio instance with TalkerDioLogger for order creation
+  late final Dio _orderDio = Dio()
+    ..interceptors.add(
+      TalkerDioLogger(
+        settings: const TalkerDioLoggerSettings(
+          printRequestHeaders: true,
+          printResponseHeaders: true,
+          printResponseData: true,
+          printRequestData: true,
+        ),
+      ),
+    );
 
   Future<bool> createOrder(String addressId, String paymentType) async {
-    print(
-        'createOrder START – addressId: $addressId, paymentType: $paymentType');
-
-    // احصل على الـ Cubits من الـ Global context (لازم تكون متاحة)
-    final cartCubit = context.read<CartCubit>();
-    final walletCubit = context.read<WalletCubit>();
-
-    final cartState = cartCubit.state;
-    if (cartState is! CartSuccess || cartState.products.isEmpty) {
-      print('createOrder FAIL – cart empty');
+    // Prevent duplicate submissions
+    if (_isCreatingOrder) {
+      print('createOrder – Already creating order, ignoring duplicate request');
       return false;
     }
 
-    String? token =
-        await SharedPreferences.getInstance().then((v) => v.getString('token'));
-    final prefs = await SharedPreferences.getInstance();
-    String notes = notesController.text;
-    await prefs.setString('order_notes', notes);
-    print('createOrder – notes saved: $notes');
-
-    double originalPrice = double.tryParse(cartCubit.totalPrice) ?? 0.0;
-    double walletBalance = 0.0;
-    if (walletCubit.state is WalletSuccess) {
-      walletBalance = (walletCubit.state as WalletSuccess).wallet.balance;
-    }
-    double walletDeduction = walletBalance > 0
-        ? (walletBalance >= originalPrice ? originalPrice : walletBalance)
-        : 0.0;
-
-    var requestData = {
-      'address_id': addressId,
-      'payment_type': paymentType,
-      'notes': notes,
-      'wallet_deduction': walletDeduction.toStringAsFixed(2),
-    };
-    if (isPromoCodeApplied && appliedPromoCode != null) {
-      requestData['promo_code'] = appliedPromoCode!.code;
-    }
-
-    final products = cartState.products;
-    // for (int i = 0; i < products.length; i++) {
-    //   requestData['products[$i][id]'] = products[i].data!.id.toString();
-    //   requestData['products[$i][amount]'] =
-    //       products[i].data!.quantity.toString();
-    // }
-
-    for (int i = 0; i < products.length; i++) {
-      requestData['products[$i][id]'] = products[i].data!.id.toString();
-      requestData['products[$i][amount]'] =
-          products[i].data!.quantity.toString();
-      requestData['products[$i][packaging]'] =
-          products[i].data!.isPackaging?.toString() ??
-              '0'; // Add packaging flag
-    }
+    print(
+        'createOrder START – addressId: $addressId, paymentType: $paymentType');
 
     try {
-      print('createOrder – sending request...');
-      final response = await http.post(
-        Uri.parse('$BASE_URL/order'),
-        body: requestData,
-        headers: {
-          "Accept": "application/json",
-          'Authorization': 'Bearer $token'
-        },
+      _isCreatingOrder = true;
+
+      // احصل على الـ Cubits من الـ Global context (لازم تكون متاحة)
+      final cartCubit = context.read<CartCubit>();
+      final walletCubit = context.read<WalletCubit>();
+
+      final cartState = cartCubit.state;
+      if (cartState is! CartSuccess || cartState.products.isEmpty) {
+        print('createOrder FAIL – cart empty');
+        return false;
+      }
+
+      String? token =
+          await SharedPreferences.getInstance().then((v) => v.getString('token'));
+      final prefs = await SharedPreferences.getInstance();
+      String notes = notesController.text;
+      await prefs.setString('order_notes', notes);
+      print('createOrder – notes saved: $notes');
+
+      double originalPrice = double.tryParse(cartCubit.totalPrice) ?? 0.0;
+      double walletBalance = 0.0;
+      if (walletCubit.state is WalletSuccess) {
+        walletBalance = (walletCubit.state as WalletSuccess).wallet.balance;
+      }
+      double walletDeduction = walletBalance > 0
+          ? (walletBalance >= originalPrice ? originalPrice : walletBalance)
+          : 0.0;
+
+      // Prepare FormData for Dio
+      final formData = FormData();
+      formData.fields.addAll([
+        MapEntry('address_id', addressId),
+        MapEntry('payment_type', paymentType),
+        MapEntry('notes', notes),
+        MapEntry('wallet_deduction', walletDeduction.toStringAsFixed(2)),
+      ]);
+
+      if (isPromoCodeApplied && appliedPromoCode != null) {
+        formData.fields.add(MapEntry('promo_code', appliedPromoCode!.code));
+      }
+
+      final products = cartState.products;
+      for (int i = 0; i < products.length; i++) {
+        formData.fields.addAll([
+          MapEntry('products[$i][id]', products[i].data!.id.toString()),
+          MapEntry('products[$i][amount]', products[i].data!.quantity.toString()),
+          MapEntry('products[$i][packaging]',
+              products[i].data!.isPackaging?.toString() ?? '0'),
+        ]);
+      }
+
+      print('createOrder – sending request with Dio...');
+      
+      final response = await _orderDio.post(
+        '$BASE_URL/order',
+        data: formData,
+        options: Options(
+          headers: {
+            "Accept": "application/json",
+            'Authorization': 'Bearer $token',
+          },
+        ),
       );
 
-      print('createOrder – response ${response.statusCode}');
-      print('createOrder – responseMessage ${response.body}');
+      print('createOrder – response statusCode: ${response.statusCode}');
+      print('createOrder – response data: ${response.data}');
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['status'] == true) {
+        final data = response.data;
+        if (data is Map && data['status'] == true) {
           print('createOrder SUCCESS – clearing cart & wallet');
           cartCubit.clearCart();
           walletCubit.updateWalletBalance(walletBalance - walletDeduction);
@@ -131,8 +155,28 @@ class _CartScreenState extends State<CartScreen> {
           return true;
         }
       }
+    } on DioException catch (e) {
+      print('createOrder DIO EXCEPTION: ${e.message}');
+      print('createOrder – response: ${e.response?.data}');
+      print('createOrder – statusCode: ${e.response?.statusCode}');
+      
+      // Handle duplicate order_code error specifically
+      if (e.response?.statusCode == 500) {
+        final responseData = e.response?.data;
+        if (responseData is Map) {
+          final message = responseData['message']?.toString() ?? '';
+          if (message.contains('Duplicate entry') && 
+              message.contains('orders_order_code_unique')) {
+            print('createOrder – Duplicate order_code detected. This may be a race condition.');
+            // You might want to show a user-friendly message here
+            // or implement retry logic with a delay
+          }
+        }
+      }
     } catch (e, s) {
       print('createOrder EXCEPTION: $e\n$s');
+    } finally {
+      _isCreatingOrder = false;
     }
 
     print('createOrder FAIL');
