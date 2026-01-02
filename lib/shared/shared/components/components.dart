@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -111,7 +112,7 @@ class MovableFloatingButton extends StatelessWidget {
 
 Widget defaultButton(
         {double width = double.infinity,
-        Color background = Colors.blue,
+        Color background = kMainColor,
         bool isUpperCase = true,
         double? radius,
         double? height,
@@ -124,7 +125,7 @@ Widget defaultButton(
       height: height ?? 70.0,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius ?? 15),
-        color: kMainColor,
+        color: background,
       ),
       child: MaterialButton(
         onPressed: function as void Function()?,

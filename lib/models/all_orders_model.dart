@@ -34,24 +34,24 @@ class Data {
   int? id;
   int? clientId;
   int? deliveryPrice;
-  Null deliveryId;
+  dynamic deliveryId;
   int? deliveryType;
   int? paidType;
-  Null description;
-  Null photo;
+  dynamic description;
+  dynamic photo;
   String? price;
   String? date;
   int? seen;
   int? type;
   int? status;
-  Null latitude;
-  Null longitude;
+  dynamic latitude;
+  dynamic longitude;
   String? addressId; // Changed from int? to String?
-  Null couponId;
+  dynamic couponId;
   String? priceAfterOffer;
   String? createdAt;
   String? updatedAt;
-  Null deletedAt;
+  dynamic deletedAt;
   int? isPaid;
   int? decrement;
   int? isReturned;
@@ -62,17 +62,17 @@ class Data {
   int? walletAdd;
   int? productsCount;
   bool? canCancel; // Added canCancel field
-  Null canceledBy; // Added canceledBy field
+  dynamic canceledBy; // Added canceledBy field
   Address? address;
-  Null coupon;
+  dynamic coupon;
   int? promoCodeId;
   String? amountPaidUsingWallet;
   String? couponAmount;
   String? notes;
-  Null scheduledDeliveryDate; // Added scheduledDeliveryDate field
-  Null refundReason; // Added refundReason field
-  Null refundStatus; // Added refundStatus field
-  Null adminRejectionReason; // Added adminRejectionReason field
+  dynamic scheduledDeliveryDate; // Added scheduledDeliveryDate field
+  dynamic refundReason; // Added refundReason field
+  dynamic refundStatus; // Added refundStatus field
+  dynamic adminRejectionReason; // Added adminRejectionReason field
   String? orderCode; // Added orderCode field
 
   Data({

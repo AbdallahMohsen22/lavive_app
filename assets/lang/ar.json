@@ -173,5 +173,8 @@
     "Stock Alert": "تنبيه المخزون",
     "Some items are out of stock or have limited quantity:": "بعض المنتجات نفذت أو الكمية محدودة:",
     "delivery_price": "سعر التوصيل",
-    "cannot_cancel_order": "لا يمكن إلغاء الطلب - انتهى الوقت"
+    "cannot_cancel_order": "لا يمكن إلغاء الطلب - انتهى الوقت",
+    "edit_order": "تعديل الطلب",
+    "refund_order": "طلب استرجاع",
+    "Time remaining": "الوقت المتبقي"
 }

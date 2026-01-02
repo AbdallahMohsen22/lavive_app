@@ -29,7 +29,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   int? theOrderID;
   Timer? _timer;
   int _remainingTime = 300;
-  bool _isCancelButtonEnabled = true;
 
   Future<void> determineOrderID() async {
     final prefs = await SharedPreferences.getInstance();
@@ -54,36 +53,59 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   int _calculateRemainingTime(String? createdAt, String? currentDate) {
-    if (createdAt == null || currentDate == null) {
+    if (createdAt == null) {
       return 0;
     }
 
     try {
-      // Parse the dates - handling different formats
       DateTime? orderCreatedTime;
-      DateTime? serverCurrentTime;
+      DateTime comparisonTime;
 
-      // Try parsing created_at (format: "2025-11-30 07:21 AM")
+      // Try parsing created_at with multiple formats
       try {
-        orderCreatedTime = DateFormat("yyyy-MM-dd hh:mm a").parse(createdAt);
+        orderCreatedTime =
+            DateFormat("yyyy-MM-dd hh:mm a", 'en_US').parse(createdAt);
       } catch (e) {
-        // Try alternate format if first fails
-        orderCreatedTime = DateTime.parse(createdAt);
+        try {
+          orderCreatedTime =
+              DateFormat("yyyy-MM-dd h:mm a", 'en_US').parse(createdAt);
+        } catch (e) {
+          try {
+            orderCreatedTime = DateTime.parse(createdAt);
+          } catch (e) {
+            log("Error parsing created_at: $e");
+          }
+        }
       }
 
-      // Try parsing current date (format: "2025-11-30 9:21 AM")
-      try {
-        serverCurrentTime = DateFormat("yyyy-MM-dd h:mm a").parse(currentDate);
-      } catch (e) {
-        // Try alternate format if first fails
-        serverCurrentTime = DateTime.parse(currentDate);
+      if (orderCreatedTime == null) return 0;
+
+      // Use server current date if available, otherwise fallback to device local time
+      if (currentDate != null && currentDate.isNotEmpty) {
+        try {
+          comparisonTime =
+              DateFormat("yyyy-MM-dd hh:mm a", 'en_US').parse(currentDate);
+        } catch (e) {
+          try {
+            comparisonTime =
+                DateFormat("yyyy-MM-dd h:mm a", 'en_US').parse(currentDate);
+          } catch (e) {
+            try {
+              comparisonTime = DateTime.parse(currentDate);
+            } catch (e) {
+              comparisonTime = DateTime.now();
+            }
+          }
+        }
+      } else {
+        comparisonTime = DateTime.now();
       }
 
       // Calculate elapsed time in seconds
       final elapsedSeconds =
-          serverCurrentTime.difference(orderCreatedTime).inSeconds;
+          comparisonTime.difference(orderCreatedTime).inSeconds;
 
-      // Calculate remaining time (5 minutes = 300 seconds)
+      // Remaining time from the 5-minute (300 seconds) window
       final remaining = 300 - elapsedSeconds;
 
       return remaining > 0 ? remaining : 0;
@@ -102,9 +124,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           _remainingTime--;
         });
       } else {
-        setState(() {
-          _isCancelButtonEnabled = false;
-        });
         _timer?.cancel();
       }
     });
@@ -138,19 +157,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
-    );
-  }
-
-  void _showCannotCancelSnackBar() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          AppLocalizations.of(context).translate('cannot_cancel_order'),
-          style: const TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.red,
-        duration: const Duration(seconds: 3),
-      ),
     );
   }
 
@@ -392,7 +398,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         padding: const EdgeInsets.only(left: 12),
         child: _buildPriceRow(
           '• ${AppLocalizations.of(context).translate("Vacuum Packed")}',
-          '',    //'$packedTotal LE',
+          '', //'$packedTotal LE',
           fontSize: 14,
           color: Colors.blue.shade700,
         ),
@@ -483,12 +489,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             isOrderDeleted = false;
             // Calculate remaining time based on server data
             final order = state.order.data;
+            orderStatus = order?.status;
             _remainingTime =
                 _calculateRemainingTime(order?.createdAt, order?.date);
-
-            // Check if can_cancel is true AND time hasn't expired
-            _isCancelButtonEnabled =
-                (order?.canCancel == true) && (_remainingTime > 0);
 
             if (_remainingTime > 0) {
               _startTimer();
@@ -674,10 +677,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.shopping_bag_outlined, color: kMainColor),
+                              const Icon(Icons.shopping_bag_outlined,
+                                  color: kMainColor),
                               const SizedBox(width: 8),
                               Text(
-                                AppLocalizations.of(context).translate("products"),
+                                AppLocalizations.of(context)
+                                    .translate("products"),
                                 style: GoogleFonts.lato(
                                   textStyle: const TextStyle(
                                     fontSize: 20,
@@ -714,7 +719,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                           const SizedBox(height: 12),
                           ..._buildPriceDetailRows(order),
-
                           const SizedBox(height: 5),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -735,21 +739,21 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   decoration: (order.promoCodeId != null ||
-                                      (order.amountPaidUsingWallet !=
-                                          null &&
-                                          double.tryParse(order
-                                              .amountPaidUsingWallet ??
-                                              '0') !=
-                                              0))
+                                          (order.amountPaidUsingWallet !=
+                                                  null &&
+                                              double.tryParse(order
+                                                          .amountPaidUsingWallet ??
+                                                      '0') !=
+                                                  0))
                                       ? TextDecoration.lineThrough
                                       : null,
                                   color: (order.promoCodeId != null ||
-                                      (order.amountPaidUsingWallet !=
-                                          null &&
-                                          double.tryParse(order
-                                              .amountPaidUsingWallet ??
-                                              '0') !=
-                                              0))
+                                          (order.amountPaidUsingWallet !=
+                                                  null &&
+                                              double.tryParse(order
+                                                          .amountPaidUsingWallet ??
+                                                      '0') !=
+                                                  0))
                                       ? Colors.grey
                                       : Colors.black,
                                 ),
@@ -864,125 +868,113 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
                     ),
                   ),
-                  isOrderDeleted!
-                      ? const SizedBox()
-                      : _isCancelButtonEnabled
-                          ? Column(
-                              children: [
-                                Center(
-                                  child: Text(
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    AppLocalizations.of(context)
-                                        .translate('order cancel notify'),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Time remaining: ${_formatTime(_remainingTime)}',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                defaultButton(
-                                  background: kMainColor,
-                                  function: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate('cancel order')),
-                                          content: Text(
-                                              AppLocalizations.of(context)
-                                                  .translate(
-                                                      'confirm_cancel_order')),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.of(context).pop();
-                                              },
-                                              child: Text(
-                                                  AppLocalizations.of(context)
-                                                      .translate('no')),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                BlocProvider.of<OrdersCubit>(
-                                                        context)
-                                                    .deleteOrder(theOrderID!);
-                                                isOrderDeleted = true;
-                                                Navigator.of(context).pop();
-                                              },
-                                              child: Text(
-                                                  AppLocalizations.of(context)
-                                                      .translate('yes')),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                  },
-                                  text: AppLocalizations.of(context)
-                                      .translate('cancel order'),
-                                ),
-                              ],
-                            )
-                          : Column(
-                              children: [
-                                Center(
-                                  child: Text(
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Colors.orange,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    AppLocalizations.of(context)
-                                        .translate('cannot_cancel_order'),
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  width: double.infinity,
-                                  height: 70.0,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    color: Colors.grey,
-                                  ),
-                                  child: MaterialButton(
-                                    onPressed: () {
-                                      _showCannotCancelSnackBar();
-                                    },
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(context)
-                                              .translate('cancel order'),
-                                          style: GoogleFonts.poppins(
-                                            textStyle: const TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w800,
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
+                  if (isOrderDeleted == true ||
+                      orderStatus == 0 ||
+                      orderStatus == 4)
+                    const SizedBox()
+                  else if (orderStatus == 5)
+                    Column(
+                      children: [
+                        const SizedBox(height: 8),
+                        defaultButton(
+                          background: Colors.orange,
+                          function: () {
+                            _showMessage(AppLocalizations.of(context)
+                                .translate('refund_order'));
+                          },
+                          text: AppLocalizations.of(context)
+                              .translate('refund_order'),
+                        ),
+                      ],
+                    )
+                  else if ((orderStatus == 1 ||
+                          orderStatus == 2 ||
+                          orderStatus == 3) &&
+                      _remainingTime > 0)
+                    Column(
+                      children: [
+                        Center(
+                          child: Text(
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                             ),
+                            AppLocalizations.of(context)
+                                .translate('order cancel notify'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '${AppLocalizations.of(context).translate("Time remaining")}: ${_formatTime(_remainingTime)}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        defaultButton(
+                          background: Colors.red,
+                          function: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  title: Text(AppLocalizations.of(context)
+                                      .translate('cancel order')),
+                                  content: Text(AppLocalizations.of(context)
+                                      .translate('confirm_cancel_order')),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: Text(AppLocalizations.of(context)
+                                          .translate('no')),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        BlocProvider.of<OrdersCubit>(context)
+                                            .deleteOrder(theOrderID!);
+                                        setState(() {
+                                          isOrderDeleted = true;
+                                        });
+                                        Navigator.of(context).pop();
+                                      },
+                                      child: Text(AppLocalizations.of(context)
+                                          .translate('yes')),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                          text: AppLocalizations.of(context)
+                              .translate('cancel order'),
+                        ),
+                      ],
+                    )
+                  else if ((orderStatus == 1 ||
+                          orderStatus == 2 ||
+                          orderStatus == 3) &&
+                      _remainingTime <= 0)
+                    Column(
+                      children: [
+                        const SizedBox(height: 8),
+                        defaultButton(
+                          background: Colors.black45,
+                          function: () {
+                            _showMessage("في انتظار API لتعديل الطلب");
+                          },
+                          text: AppLocalizations.of(context)
+                              .translate('edit_order'),
+                        ),
+                      ],
+                    )
+                  else
+                    const SizedBox(),
                 ],
               ),
             ),
