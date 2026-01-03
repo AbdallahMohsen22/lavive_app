@@ -15,6 +15,7 @@ const PROFILE = 'profile';
 const UPDATE_PROFILE = 'update-profile';
 
 const SEARCH = 'products/search';
+const ADD_TO_ORDER = 'add-to-order';
 
 const BASE_URL = "https://darkgrey-gnat-504889.hostingersite.com/api/v1";
 // const BASE_URL = "https://lavive.akh-eg.com/api/v1";

@@ -61,4 +61,14 @@ class OrdersCubit extends Cubit<OrdersState> {
       emit(DeleteOrderFaluire(e.toString()));
     }
   }
+
+  Future<void> editOrder(Map<String, dynamic> body) async {
+    try {
+      emit(EditOrderLoading());
+      await addToOrder(body);
+      emit(EditOrderSuccess("Order Updated Successfully"));
+    } catch (e) {
+      emit(EditOrderFaluire(e.toString()));
+    }
+  }
 }

@@ -221,6 +221,32 @@ class Products {
   String? price;
   String? photo;
   String? title;
+  String? titleEn;
+  String? titleAr;
+  int? minimumOrder;
+  int? order;
+  String? code;
+  int? amount;
+  String? descriptionEn;
+  String? descriptionAr;
+  int? active;
+  int? unitId;
+  int? categoryId;
+  int? countryId;
+  dynamic brandId;
+  dynamic typeId;
+  dynamic manufactureId;
+  String? createdAt;
+  String? updatedAt;
+  dynamic deletedAt;
+  int? isPackaging;
+  int? rate;
+  int? subCategoryId;
+  String? packaging;
+  String? deliveryPrice;
+  String? scheduledDeliveryPrice;
+  String? myTitle;
+  String? myDescription;
   Pivot? pivot;
 
   Products({
@@ -229,6 +255,32 @@ class Products {
     this.price,
     this.photo,
     this.title,
+    this.titleEn,
+    this.titleAr,
+    this.minimumOrder,
+    this.order,
+    this.code,
+    this.amount,
+    this.descriptionEn,
+    this.descriptionAr,
+    this.active,
+    this.unitId,
+    this.categoryId,
+    this.countryId,
+    this.brandId,
+    this.typeId,
+    this.manufactureId,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+    this.isPackaging,
+    this.rate,
+    this.subCategoryId,
+    this.packaging,
+    this.deliveryPrice,
+    this.scheduledDeliveryPrice,
+    this.myTitle,
+    this.myDescription,
     this.pivot,
   });
 
@@ -238,6 +290,32 @@ class Products {
     price = json['price'];
     photo = json['photo'];
     title = json['title'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
+    minimumOrder = json['minimum_order'];
+    order = json['order'];
+    code = json['code'];
+    amount = json['amount'];
+    descriptionEn = json['description_en'];
+    descriptionAr = json['description_ar'];
+    active = json['active'];
+    unitId = json['unit_id'];
+    categoryId = json['category_id'];
+    countryId = json['country_id'];
+    brandId = json['brand_id'];
+    typeId = json['type_id'];
+    manufactureId = json['manufacture_id'];
+    createdAt = json['created_at'];
+    updatedAt = json['updated_at'];
+    deletedAt = json['deleted_at'];
+    isPackaging = json['is_packaging'];
+    rate = json['rate'];
+    subCategoryId = json['sub_category_id'];
+    packaging = json['packaging'];
+    deliveryPrice = json['delivery_price'];
+    scheduledDeliveryPrice = json['scheduled_delivery_price'];
+    myTitle = json['my_title'];
+    myDescription = json['my_description'];
     pivot = json['pivot'] != null ? Pivot.fromJson(json['pivot']) : null;
   }
 
@@ -248,6 +326,32 @@ class Products {
     data['price'] = price;
     data['photo'] = photo;
     data['title'] = title;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['minimum_order'] = minimumOrder;
+    data['order'] = order;
+    data['code'] = code;
+    data['amount'] = amount;
+    data['description_en'] = descriptionEn;
+    data['description_ar'] = descriptionAr;
+    data['active'] = active;
+    data['unit_id'] = unitId;
+    data['category_id'] = categoryId;
+    data['country_id'] = countryId;
+    data['brand_id'] = brandId;
+    data['type_id'] = typeId;
+    data['manufacture_id'] = manufactureId;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    data['deleted_at'] = deletedAt;
+    data['is_packaging'] = isPackaging;
+    data['rate'] = rate;
+    data['sub_category_id'] = subCategoryId;
+    data['packaging'] = packaging;
+    data['delivery_price'] = deliveryPrice;
+    data['scheduled_delivery_price'] = scheduledDeliveryPrice;
+    data['my_title'] = myTitle;
+    data['my_description'] = myDescription;
     if (pivot != null) {
       data['pivot'] = pivot!.toJson();
     }
@@ -262,6 +366,7 @@ class Pivot {
   int? amount;
   int? packaging;
   int? id;
+  int? packagingPrice;
 
   Pivot({
     this.orderId,
@@ -270,6 +375,7 @@ class Pivot {
     this.amount,
     this.packaging,
     this.id,
+    this.packagingPrice,
   });
 
   Pivot.fromJson(Map<String, dynamic> json) {
@@ -279,16 +385,19 @@ class Pivot {
     amount = json['amount'];
     packaging = json['packaging'];
     id = json['id'];
+    packagingPrice = json['packaging_price'];
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+
     data['order_id'] = orderId;
     data['product_id'] = productId;
     data['price'] = price;
     data['amount'] = amount;
     data['packaging'] = packaging;
     data['id'] = id;
+    data['packaging_price'] = packagingPrice;
     return data;
   }
 }

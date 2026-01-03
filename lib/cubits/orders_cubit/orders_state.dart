@@ -51,3 +51,15 @@ final class GetOneOrderSuccessFaluire extends OrdersState {
   final String getOneFaluireMessage;
   GetOneOrderSuccessFaluire(this.getOneFaluireMessage);
 }
+
+final class EditOrderLoading extends OrdersState {}
+
+final class EditOrderSuccess extends OrdersState {
+  final String message;
+  EditOrderSuccess(this.message);
+}
+
+final class EditOrderFaluire extends OrdersState {
+  final String message;
+  EditOrderFaluire(this.message);
+}

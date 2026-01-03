@@ -176,5 +176,7 @@
     "cannot_cancel_order": "لا يمكن إلغاء الطلب - انتهى الوقت",
     "edit_order": "تعديل الطلب",
     "refund_order": "طلب استرجاع",
-    "Time remaining": "الوقت المتبقي"
+    "Time remaining": "الوقت المتبقي",
+    "save changes": "حفظ التغييرات",
+    "Your cart is empty": "قائمة منتجات الطلب فارغة"
 }

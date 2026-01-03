@@ -9,6 +9,7 @@ import 'package:vegesea/cubits/orders_cubit/orders_cubit.dart';
 import 'package:vegesea/layout/orders/track_order.dart';
 import 'package:vegesea/shared/shared/app_localization.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
+import 'package:vegesea/layout/orders/edit_order_screen.dart';
 
 import '../../cubits/wallet_cubit/wallet_cubit.dart';
 import '../root_view.dart';
@@ -293,7 +294,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.title ?? 'منتج غير معروف',
+                    AppLocalizations.of(context).locale.languageCode == 'en'
+                        ? (product.titleEn ??
+                            product.titleAr ??
+                            'Unknown Product')
+                        : (product.titleAr ??
+                            product.titleEn ??
+                            'منتج غير معروف'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.lato(
@@ -964,9 +971,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       children: [
                         const SizedBox(height: 8),
                         defaultButton(
-                          background: Colors.black45,
+                          background: Colors.grey,
                           function: () {
-                            _showMessage("في انتظار API لتعديل الطلب");
+                            navigateTo(context, EditOrderScreen(order: order));
                           },
                           text: AppLocalizations.of(context)
                               .translate('edit_order'),

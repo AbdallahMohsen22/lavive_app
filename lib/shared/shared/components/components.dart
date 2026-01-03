@@ -116,7 +116,7 @@ Widget defaultButton(
         bool isUpperCase = true,
         double? radius,
         double? height,
-        required Function function,
+        Function? function,
         required String text,
         Color textColor = Colors.white,
         Widget? icon}) =>

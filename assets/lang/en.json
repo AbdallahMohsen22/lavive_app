@@ -177,5 +177,7 @@
   "cannot_cancel_order": "Cannot cancel order - time expired",
   "edit_order": "Edit Order",
   "refund_order": "Refund Order",
-  "Time remaining": "Time remaining"
+  "Time remaining": "Time remaining",
+  "save changes": "Save Changes",
+  "Your cart is empty": "Your order list is empty"
 }
