@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -264,7 +265,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -314,11 +315,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   Row(
                     children: [
                       Text(
-                        '${product.pivot?.price ?? product.price} LE',
-                        style: const TextStyle(
+                        !isPacked ?
+                        '${product.pivot?.price ?? product.price} LE':
+                        '${product.pivot?.price ?? product.price} + ${product.pivot?.packagingPrice} LE',
+                        style:  TextStyle(
                           color: kMainColor,
                           fontWeight: FontWeight.w900,
-                          fontSize: 14,
+                          fontSize: 14.sp,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -335,7 +338,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 .translate("Vacuum Packed"),
                             style: TextStyle(
                               color: Colors.blue.shade700,
-                              fontSize: 10,
+                              fontSize: 10.sp,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -400,29 +403,29 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       strikethrough: hasDiscount,
     ));
 
-    if (packedTotal > 0) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: _buildPriceRow(
-          '• ${AppLocalizations.of(context).translate("Vacuum Packed")}',
-          '', //'$packedTotal LE',
-          fontSize: 14,
-          color: Colors.blue.shade700,
-        ),
-      ));
-    }
+    // if (packedTotal > 0) {
+    //   rows.add(Padding(
+    //     padding: const EdgeInsets.only(left: 12),
+    //     child: _buildPriceRow(
+    //       '• ${AppLocalizations.of(context).translate("Vacuum Packed")}',
+    //       '', //'$packedTotal LE',
+    //       fontSize: 14,
+    //       color: Colors.blue.shade700,
+    //     ),
+    //   ));
+    // }
 
-    if (normalTotal > 0 && packedTotal > 0) {
-      rows.add(Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: _buildPriceRow(
-          '• ${AppLocalizations.of(context).translate("Standard")}',
-          '$normalTotal LE',
-          fontSize: 14,
-          color: Colors.grey.shade700,
-        ),
-      ));
-    }
+    // if (normalTotal > 0 && packedTotal > 0) {
+    //   rows.add(Padding(
+    //     padding: const EdgeInsets.only(left: 12),
+    //     child: _buildPriceRow(
+    //       '• ${AppLocalizations.of(context).translate("Standard")}',
+    //       '$normalTotal LE',
+    //       fontSize: 14,
+    //       color: Colors.grey.shade700,
+    //     ),
+    //   ));
+    // }
 
     return rows;
   }
@@ -726,47 +729,47 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                           const SizedBox(height: 12),
                           ..._buildPriceDetailRows(order),
-                          const SizedBox(height: 5),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                AppLocalizations.of(context)
-                                    .translate('delivery_price'),
-                                style: GoogleFonts.lato(
-                                  textStyle: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '${order.deliveryPrice} LE',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: (order.promoCodeId != null ||
-                                          (order.amountPaidUsingWallet !=
-                                                  null &&
-                                              double.tryParse(order
-                                                          .amountPaidUsingWallet ??
-                                                      '0') !=
-                                                  0))
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                  color: (order.promoCodeId != null ||
-                                          (order.amountPaidUsingWallet !=
-                                                  null &&
-                                              double.tryParse(order
-                                                          .amountPaidUsingWallet ??
-                                                      '0') !=
-                                                  0))
-                                      ? Colors.grey
-                                      : Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
+                          // const SizedBox(height: 5),
+                          // Row(
+                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //   children: [
+                          //     Text(
+                          //       AppLocalizations.of(context)
+                          //           .translate('delivery_price'),
+                          //       style: GoogleFonts.lato(
+                          //         textStyle: const TextStyle(
+                          //           fontSize: 16,
+                          //           fontWeight: FontWeight.w600,
+                          //         ),
+                          //       ),
+                          //     ),
+                          //     Text(
+                          //       '${order.deliveryPrice} LE',
+                          //       style: TextStyle(
+                          //         fontSize: 16,
+                          //         fontWeight: FontWeight.w600,
+                          //         decoration: (order.promoCodeId != null ||
+                          //                 (order.amountPaidUsingWallet !=
+                          //                         null &&
+                          //                     double.tryParse(order
+                          //                                 .amountPaidUsingWallet ??
+                          //                             '0') !=
+                          //                         0))
+                          //             ? TextDecoration.lineThrough
+                          //             : null,
+                          //         color: (order.promoCodeId != null ||
+                          //                 (order.amountPaidUsingWallet !=
+                          //                         null &&
+                          //                     double.tryParse(order
+                          //                                 .amountPaidUsingWallet ??
+                          //                             '0') !=
+                          //                         0))
+                          //             ? Colors.grey
+                          //             : Colors.black,
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
                           if (order.promoCodeId != null &&
                               order.couponAmount != null &&
                               double.tryParse(order.priceAfterOffer ?? '0') !=

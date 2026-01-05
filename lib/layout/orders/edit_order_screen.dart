@@ -73,7 +73,8 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
 
   void _addProduct(all_products.Data p) {
     setState(() {
-      int existingIndex = localProducts.indexWhere((item) => item.id == p.id);
+      int existingIndex = localProducts.indexWhere(
+          (item) => item.id == p.id && (item.pivot?.packaging ?? 0) == 0);
       if (existingIndex != -1) {
         localProducts[existingIndex].pivot!.amount =
             (localProducts[existingIndex].pivot!.amount ?? 0) + 1;
@@ -363,7 +364,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
             color: Colors.white,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, -5),
               ),
@@ -407,7 +408,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 15,
                           offset: const Offset(0, 5),
                         ),
@@ -468,13 +469,37 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(
-                                  '${product.price} LE',
-                                  style: const TextStyle(
-                                    color: kMainColor,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 15,
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '${product.price} LE',
+                                      style: const TextStyle(
+                                        color: kMainColor,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    if (product.pivot?.packaging == 1)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.blue.shade50,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          AppLocalizations.of(context)
+                                              .translate("Vacuum Packed"),
+                                          style: TextStyle(
+                                            color: Colors.blue.shade700,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                                 const SizedBox(height: 8),
                                 Row(
@@ -499,7 +524,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                                     _buildActionButton(
                                       icon: Icons.add,
                                       onTap: () => _incrementAmount(index),
-                                      color: kMainColor.withOpacity(0.1),
+                                      color: kMainColor.withValues(alpha: 0.1),
                                       iconColor: kMainColor,
                                     ),
                                   ],
