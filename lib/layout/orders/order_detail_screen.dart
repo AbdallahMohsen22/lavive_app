@@ -118,6 +118,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   void _startTimer() {
+    _remainingTime = 300;
     _timer?.cancel();
     const oneSec = Duration(seconds: 1);
     _timer = Timer.periodic(oneSec, (timer) {
@@ -315,10 +316,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   Row(
                     children: [
                       Text(
-                        !isPacked ?
-                        '${product.pivot?.price ?? product.price} LE':
-                        '${product.pivot?.price ?? product.price} + ${product.pivot?.packagingPrice} LE',
-                        style:  TextStyle(
+                        !isPacked
+                            ? '${product.pivot?.price ?? product.price} LE'
+                            : '${product.pivot?.price ?? product.price} + ${product.pivot?.packagingPrice} LE',
+                        style: TextStyle(
                           color: kMainColor,
                           fontWeight: FontWeight.w900,
                           fontSize: 14.sp,
