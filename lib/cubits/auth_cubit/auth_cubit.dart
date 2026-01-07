@@ -18,6 +18,7 @@ class AuthCubit extends Cubit<AuthState> {
   String? name;
   String? email;
   String? phone;
+  String? image;
   Future<void> registerUser(UserModel user) async {
     emit(AuthLoading());
 
@@ -85,10 +86,12 @@ class AuthCubit extends Cubit<AuthState> {
         name = responseBody['data']['name'];
         email = responseBody['data']['email'];
         phone = responseBody['data']['phone'];
+        image = responseBody['data']['image']; // Capture image
 
-        await prefs.setString("name", name!);
-        await prefs.setString("email", email!);
-        await prefs.setString("phone", phone!);
+        await prefs.setString("name", name ?? "");
+        await prefs.setString("email", email ?? "");
+        await prefs.setString("phone", phone ?? "");
+        if (image != null) await prefs.setString("image", image!); // Save image
         await prefs.setBool("IsSignInDone", true);
 
         await prefs.setString("token", _token!);
@@ -132,11 +135,14 @@ class AuthCubit extends Cubit<AuthState> {
           name = responseBody["data"]["name"];
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
+          image = responseBody['data']['image']; // Capture image
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
           await prefs.setString("email", email ?? "");
           await prefs.setString("phone", phone ?? "");
+          if (image != null)
+            await prefs.setString("image", image!); // Save image
           await prefs.setString("token", _token ?? "");
           await prefs.setBool("IsSignInDone", true);
 
@@ -185,11 +191,14 @@ class AuthCubit extends Cubit<AuthState> {
           name = responseBody["data"]["name"];
           email = responseBody["data"]["email"];
           phone = responseBody["data"]["phone"];
+          image = responseBody['data']['image']; // Capture image
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString("name", name ?? "");
           await prefs.setString("email", email ?? "");
           await prefs.setString("phone", phone ?? "");
+          if (image != null)
+            await prefs.setString("image", image!); // Save image
           await prefs.setString("token", _token ?? "");
           await prefs.setBool("IsSignInDone", true);
 
@@ -198,12 +207,11 @@ class AuthCubit extends Cubit<AuthState> {
           emit(AuthSuccess("Login successful"));
         } else {
           log("Invalid response: ${responseBody["message"] ?? "No data"}");
-          emit(AuthFailure(
-              responseBody["message"] ?? "Email or Password is incorrect"));
+          emit(AuthFailure(responseBody["message"] ?? "Social Login failed"));
         }
       } else {
         log("HTTP Error: ${response.body}");
-        emit(AuthFailure("Login failed"));
+        emit(AuthFailure("Social Login failed: ${response.statusCode}"));
       }
     } catch (e, stackTrace) {
       log("Exception: $e");

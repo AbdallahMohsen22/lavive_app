@@ -317,7 +317,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     children: [
                       Text(
                         !isPacked
-                            ? '${product.pivot?.price ?? product.price} LE'
+                            ? '${product.price} LE'
                             : '${product.pivot?.price ?? product.price} + ${product.pivot?.packagingPrice} LE',
                         style: TextStyle(
                           color: kMainColor,

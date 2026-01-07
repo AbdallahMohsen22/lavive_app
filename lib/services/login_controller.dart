@@ -5,7 +5,6 @@ import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:vegesea/models/user_details.dart';
 
-import '../cubits/auth_cubit/auth_cubit.dart';
 import '../models/user_model.dart';
 
 class LoginController with ChangeNotifier {
@@ -15,7 +14,7 @@ class LoginController with ChangeNotifier {
   UserDetails? userDetails;
 
   // fucntion for google login
-  googleLogin(BuildContext context) async {
+  Future<UserModel?> googleLogin() async {
     try {
       googleSignInAccount = await _googleSignIn.signIn();
       if (googleSignInAccount != null) {
@@ -25,68 +24,62 @@ class LoginController with ChangeNotifier {
           photoURL: googleSignInAccount!.photoUrl,
         );
         log("Google Sign-In Success: ${userDetails!.displayName}");
-        log("Google Sign-In Success: ${userDetails!.email}");
-        log("Google Sign-In Success: ${userDetails!.photoURL}");
 
         // Create a UserModel object with the user details
         UserModel user = UserModel(
           name: userDetails!.displayName,
           email: userDetails!.email,
           image: userDetails!.photoURL,
-          // Add any other required fields here
         );
 
-        // Call the socialLoginUser method in AuthCubit
-        AuthCubit authCubit = AuthCubit();
-        await authCubit.socialLoginUser(user, context);
-
         notifyListeners();
+        return user;
       }
     } catch (e, stackTrace) {
       log("Google Sign-In Error: $e");
       log("Stack Trace: $stackTrace");
     }
+    return null;
   }
 
   // function for facebook login
-  facebooklogin(BuildContext context) async {
-    var result = await FacebookAuth.i.login(
-      permissions: ["public_profile", "email"],
-    );
-
-    // check the status of our login
-    if (result.status == LoginStatus.success) {
-      final requestData = await FacebookAuth.i.getUserData(
-        fields: "email, name, picture",
+  Future<UserModel?> facebooklogin() async {
+    try {
+      var result = await FacebookAuth.i.login(
+        permissions: ["public_profile", "email"],
       );
 
-      userDetails = UserDetails(
-        displayName: requestData["name"],
-        email: requestData["email"],
-        photoURL: requestData["picture"]["data"]["url"] ?? " ",
-      );
-      log("Facebook Sign-In Success: ${userDetails!.displayName}");
-      log("Facebook Sign-In Success: ${userDetails!.email}");
-      log("Facebook Sign-In Success: ${userDetails!.photoURL}");
+      // check the status of our login
+      if (result.status == LoginStatus.success) {
+        final requestData = await FacebookAuth.i.getUserData(
+          fields: "email, name, picture",
+        );
 
-      // Create a UserModel object with the user details
-      UserModel user = UserModel(
-        name: userDetails!.displayName,
-        email: userDetails!.email,
-        image: userDetails!.photoURL,
-        // Add any other required fields here
-      );
+        userDetails = UserDetails(
+          displayName: requestData["name"],
+          email: requestData["email"],
+          photoURL: requestData["picture"]["data"]["url"] ?? " ",
+        );
+        log("Facebook Sign-In Success: ${userDetails!.displayName}");
 
-      // Call the socialLoginUser method in AuthCubit
-      AuthCubit authCubit = AuthCubit();
-      await authCubit.socialLoginUser(user, context);
+        // Create a UserModel object with the user details
+        UserModel user = UserModel(
+          name: userDetails!.displayName,
+          email: userDetails!.email,
+          image: userDetails!.photoURL,
+        );
 
-      notifyListeners();
+        notifyListeners();
+        return user;
+      }
+    } catch (e, stackTrace) {
+      log("Facebook Sign-In Error: $e");
+      log("Stack Trace: $stackTrace");
     }
+    return null;
   }
 
   // logout
-
   logout() async {
     googleSignInAccount = await _googleSignIn.signOut();
     await FacebookAuth.i.logOut();
