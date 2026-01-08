@@ -59,6 +59,7 @@ class Data {
   int? subCategoryId;
   String? myTitle;
   String? myDescription;
+  String? packaging;
 
   Data(
       {this.id,
@@ -88,7 +89,8 @@ class Data {
       this.rate,
       this.subCategoryId,
       this.myTitle,
-      this.myDescription});
+      this.myDescription,
+      this.packaging});
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -119,6 +121,7 @@ class Data {
     subCategoryId = json['sub_category_id'];
     myTitle = json['my_title'];
     myDescription = json['my_description'];
+    packaging = json['packaging'];
   }
 
   Map<String, dynamic> toJson() {
@@ -151,6 +154,7 @@ class Data {
     data['sub_category_id'] = subCategoryId;
     data['my_title'] = myTitle;
     data['my_description'] = myDescription;
+    data['packaging'] = packaging;
     return data;
   }
 }

@@ -43,6 +43,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
               amount: p.pivot?.amount,
               packaging: p.pivot?.packaging,
               id: p.pivot?.id,
+              packagingPrice: p.pivot?.packagingPrice,
             ),
           );
         }).toList() ??
@@ -71,14 +72,19 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
     });
   }
 
-  void _addProduct(all_products.Data p) {
+  void _addProduct(all_products.Data p, {int packaging = 0}) {
     setState(() {
-      int existingIndex = localProducts.indexWhere(
-          (item) => item.id == p.id && (item.pivot?.packaging ?? 0) == 0);
+      int existingIndex = localProducts.indexWhere((item) =>
+          item.id == p.id && (item.pivot?.packaging ?? 0) == packaging);
       if (existingIndex != -1) {
         localProducts[existingIndex].pivot!.amount =
             (localProducts[existingIndex].pivot!.amount ?? 0) + 1;
       } else {
+        int packagingPrice = 0;
+        if (packaging == 1 && p.packaging != null) {
+          packagingPrice = double.tryParse(p.packaging!)?.toInt() ?? 0;
+        }
+
         localProducts.add(one_order.Products(
           id: p.id,
           realPrice: p.realPrice,
@@ -89,8 +95,9 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
           pivot: one_order.Pivot(
             productId: p.id,
             amount: 1,
-            packaging: 0,
+            packaging: packaging,
             price: p.price,
+            packagingPrice: packagingPrice,
           ),
         ));
       }
@@ -262,7 +269,48 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                                   ),
                                 ),
                                 IconButton(
-                                  onPressed: () => _addProduct(product),
+                                  onPressed: () {
+                                    //if (product.isPackaging == 1) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => SimpleDialog(
+                                        title: Text(AppLocalizations.of(context)
+                                            .translate('Select Type')),
+                                        children: [
+                                          SimpleDialogOption(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                              _addProduct(product,
+                                                  packaging: 0);
+                                            },
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 8.0),
+                                              child: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate('Normal')),
+                                            ),
+                                          ),
+                                          SimpleDialogOption(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                              _addProduct(product,
+                                                  packaging: 1);
+                                            },
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 8.0),
+                                              child: Text(AppLocalizations.of(
+                                                      context)
+                                                  .translate('Vacuum Packed')),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
                                   icon: const Icon(Icons.add_circle,
                                       color: kMainColor),
                                 ),
@@ -472,7 +520,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
                                 Row(
                                   children: [
                                     Text(
-                                      '${product.price} LE',
+                                      '${(double.tryParse(product.pivot?.price ?? product.price ?? '0') ?? 0) + (product.pivot?.packaging == 1 ? (product.pivot?.packagingPrice ?? 0) : 0)} LE',
                                       style: const TextStyle(
                                         color: kMainColor,
                                         fontWeight: FontWeight.w900,

@@ -28,6 +28,13 @@ class OrdersScreen extends StatefulWidget {
 class _OrdersScreenState extends State<OrdersScreen> {
   late Future<AllOrdersModel> futureOrders;
 
+  Future<void> _refreshOrders() async {
+    setState(() {
+      futureOrders = fetchAllOrders();
+    });
+    await futureOrders;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -119,47 +126,85 @@ class _OrdersScreenState extends State<OrdersScreen> {
           } else if (snapshot.hasError) {
             log("FutureBuilder error: ${snapshot.error}");
             log("Error stack trace: ${snapshot.stackTrace}");
-            return Center(
-                child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  "assets/images/no-signal.png",
-                  height: 100,
-                ),
-                const SizedBox(
-                  height: 16,
-                ),
-                Text(
-                    style: const TextStyle(
-                        color: Color(0xffF54D40),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500),
-                    textAlign: TextAlign.center,
-                    AppLocalizations.of(context)
-                        .translate("orders load error")),
-                const SizedBox(height: 8),
-                Text(
-                    style: const TextStyle(fontSize: 12),
-                    textAlign: TextAlign.center,
-                    "${snapshot.error}"),
-              ],
-            ));
+            return RefreshIndicator(
+              onRefresh: _refreshOrders,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.2),
+                  Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/no-signal.png",
+                          height: 100,
+                        ),
+                        const SizedBox(
+                          height: 16,
+                        ),
+                        Text(
+                            style: const TextStyle(
+                                color: Color(0xffF54D40),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500),
+                            textAlign: TextAlign.center,
+                            AppLocalizations.of(context)
+                                .translate("orders load error")),
+                        const SizedBox(height: 8),
+                        Text(
+                            style: const TextStyle(fontSize: 12),
+                            textAlign: TextAlign.center,
+                            "${snapshot.error}"),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
           } else if (snapshot.hasData) {
             final orders = snapshot.data!.data;
-            return Padding(
-              padding: EdgeInsetsGeometry.only(bottom: 80.h),
-              child: ListView.builder(
-                itemCount: orders?.length ?? 0,
-                itemBuilder: (context, index) {
-                  return OrderItem(order: orders![index]); // عرض الطلب
-                },
+            if (orders == null || orders.isEmpty) {
+              return RefreshIndicator(
+                onRefresh: _refreshOrders,
+                child: ListView(
+                  children: [
+                    SizedBox(height: MediaQuery.of(context).size.height * 0.3),
+                    Center(
+                        child: Text(AppLocalizations.of(context)
+                            .translate("orders empty"))),
+                  ],
+                ),
+              );
+            }
+            return RefreshIndicator(
+              onRefresh: _refreshOrders,
+              child: Padding(
+                padding: EdgeInsetsGeometry.only(bottom: 80.h),
+                child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: orders.length,
+                  itemBuilder: (context, index) {
+                    return OrderItem(
+                      order: orders[index],
+                      onRefresh: _refreshOrders,
+                    ); // عرض الطلب
+                  },
+                ),
               ),
             );
           }
-          return Center(
-              child:
-                  Text(AppLocalizations.of(context).translate("orders empty")));
+          return RefreshIndicator(
+            onRefresh: _refreshOrders,
+            child: ListView(
+              children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.3),
+                Center(
+                    child: Text(AppLocalizations.of(context)
+                        .translate("orders empty"))),
+              ],
+            ),
+          );
         },
       ),
     );
@@ -168,8 +213,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
 class OrderItem extends StatelessWidget {
   final Data order;
+  final VoidCallback? onRefresh;
 
-  const OrderItem({super.key, required this.order});
+  const OrderItem({super.key, required this.order, this.onRefresh});
 
   String _getStatusText(BuildContext context, int? status) {
     switch (status) {
@@ -219,8 +265,8 @@ class OrderItem extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          Navigator.push(
+        onTap: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => OrderDetailScreen(
@@ -229,6 +275,9 @@ class OrderItem extends StatelessWidget {
               ),
             ),
           );
+          if (onRefresh != null) {
+            onRefresh!();
+          }
         },
         child: Padding(
           padding: const EdgeInsets.all(16.0),
