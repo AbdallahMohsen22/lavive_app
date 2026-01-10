@@ -353,7 +353,7 @@ class OrderItem extends StatelessWidget {
                         fontWeight: FontWeight.w600, fontSize: 14),
                   ),
                   Text(
-                    '${order.price} LE',
+                    '${order.priceAfterOffer} LE',
                     style: GoogleFonts.lato(
                       textStyle: const TextStyle(
                         fontSize: 18,
