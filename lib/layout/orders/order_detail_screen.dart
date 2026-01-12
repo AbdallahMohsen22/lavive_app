@@ -30,7 +30,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   String? orderTybe;
   int? theOrderID;
   Timer? _timer;
-  int _remainingTime = 400;
+  int _remainingTime = 420;
 
   Future<void> determineOrderID() async {
     final prefs = await SharedPreferences.getInstance();
@@ -108,7 +108,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           comparisonTime.difference(orderCreatedTime).inSeconds;
 
       // Remaining time from the 5-minute (300 seconds) window
-      final remaining = 400 - elapsedSeconds;
+      final remaining = 420 - elapsedSeconds;
 
       return remaining > 0 ? remaining : 0;
     } catch (e) {

@@ -340,6 +340,10 @@ class _CartScreenState extends State<CartScreen> {
         final discountValue =
             double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
         return totalPrice * (discountValue / 100);
+      }else if (appliedPromoCode!.discountType == 'fixed') {
+        final discountValue =
+            double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
+        return discountValue;
       }
     }
 
@@ -797,6 +801,9 @@ class _CartScreenState extends State<CartScreen> {
                                 return const SizedBox();
                               },
                             ),
+
+                            const SizedBox(height: 70),
+
                             // Cart Products List
                             ListView.builder(
                               shrinkWrap: true,
@@ -821,6 +828,91 @@ class _CartScreenState extends State<CartScreen> {
                                 );
                               },
                             ),
+
+                            // ListView.builder(
+                            //   scrollDirection: Axis.horizontal,
+                            //   physics: const NeverScrollableScrollPhysics(),
+                            //   itemCount: state.products.length,
+                            //   // gridDelegate:
+                            //   //     SliverGridDelegateWithFixedCrossAxisCount(
+                            //   //   crossAxisCount: crossAxisCount,
+                            //   //   childAspectRatio: 1,
+                            //   //   crossAxisSpacing: gridPadding,
+                            //   //   mainAxisSpacing: gridPadding,
+                            //   // ),
+                            //   itemBuilder: (context, index) {
+                            //     final item = state.products[index];
+                            //     // return Padding(
+                            //     //   padding: const EdgeInsets.all(8.0),
+                            //     //   child: Container(
+                            //     //     alignment: Alignment.center,
+                            //     //     decoration: BoxDecoration(
+                            //     //       //color: caterogyItem[index].color,
+                            //     //       borderRadius: BorderRadius.circular(16),
+                            //     //     ),
+                            //     //     child: SingleChildScrollView(
+                            //     //       child: Column(
+                            //     //         mainAxisAlignment:
+                            //     //         MainAxisAlignment.center,
+                            //     //         children: [
+                            //     //           CircleAvatar(
+                            //     //             radius: maxWidth * 0.12,
+                            //     //             backgroundColor: Colors.grey.shade300,
+                            //     //             child: ClipOval(
+                            //     //               child: CachedNetworkImage(
+                            //     //                 imageUrl: subCategories[index]
+                            //     //                     .photo
+                            //     //                     .toString() ??
+                            //     //                     '',
+                            //     //                 placeholder: (context, url) =>
+                            //     //                 const CircularProgressIndicator(
+                            //     //                   strokeWidth: 2,
+                            //     //                   color: Colors.blueAccent,
+                            //     //                 ),
+                            //     //                 errorWidget:
+                            //     //                     (context, url, error) => Icon(
+                            //     //                   Icons.person,
+                            //     //                   size: maxWidth * 0.12,
+                            //     //                   color: Colors.grey,
+                            //     //                 ),
+                            //     //                 width: maxWidth * 0.12 * 2,
+                            //     //                 height: maxWidth * 0.12 * 2,
+                            //     //                 fit: BoxFit.cover,
+                            //     //               ),
+                            //     //             ),
+                            //     //           ),
+                            //     //           SizedBox(height: maxHeight * 0.01),
+                            //     //           Text(
+                            //     //             subCategories[index].myTitle!,
+                            //     //             textAlign: TextAlign.center,
+                            //     //             style: TextStyle(
+                            //     //               //color: Colors.white,
+                            //     //               fontSize: subtitleFontSize,
+                            //     //               fontWeight: FontWeight.bold,
+                            //     //             ),
+                            //     //           ),
+                            //     //         ],
+                            //     //       ),
+                            //     //     ),
+                            //     //   ),
+                            //     // );
+                            //     return CartItemTile(
+                            //       data: item.data!,
+                            //       onRemove: () {
+                            //         context
+                            //             .read<CartCubit>()
+                            //             .removeProduct(item);
+                            //       },
+                            //       onQuantityChange: (change) {
+                            //         context
+                            //             .read<CartCubit>()
+                            //             .updateQuantity(item, change);
+                            //       },
+                            //       constraints: constraints,
+                            //     );
+                            //   },
+                            // ),
+
                             // Notes Section
                             Container(
                               padding:
