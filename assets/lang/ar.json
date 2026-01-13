@@ -180,5 +180,13 @@
     "save changes": "حفظ التغييرات",
     "Normal": "عادي",
     "Select Type": "اختر نوع",
-    "Your cart is empty": "قائمة منتجات الطلب فارغة"
+    "Your cart is empty": "قائمة منتجات الطلب فارغة",
+    "Delivery Details": "تفاصيل التوصيل",
+    "Delivery Date": "تاريخ التوصيل",
+    "Today": "اليوم",
+    "Tomorrow": "غداً",
+    "Day after tomorrow": "بعد غد",
+    "Delivery Time": "وقت التوصيل",
+    "Fast Delivery": "توصيل سريع",
+    "Similar Products": "منتجات مشابهة"
 }

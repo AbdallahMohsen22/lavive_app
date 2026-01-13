@@ -1,4 +1,3 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,6 +24,8 @@ import '../../services/promo_code_services.dart';
 import '../../shared/shared/Network/end_points.dart';
 import '../Auth/login.dart';
 import '../Auth/register.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../cubits/get_popular_deals_cubit/get_popular_deals_cubit.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -45,6 +46,10 @@ class _CartScreenState extends State<CartScreen> {
   final TextEditingController notesController = TextEditingController();
   bool _isCreatingOrder = false; // Prevent duplicate submissions
 
+  String? selectedDeliveryDate;
+  String? selectedDeliveryTime;
+  bool isFastDelivery = false;
+
   // Dio instance with TalkerDioLogger for order creation
   late final Dio _orderDio = Dio()
     ..interceptors.add(
@@ -57,6 +62,12 @@ class _CartScreenState extends State<CartScreen> {
         ),
       ),
     );
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<GetPopularDealsCubit>().getPopularDeals();
+  }
 
   Future<bool> createOrder(String addressId, String paymentType) async {
     // Prevent duplicate submissions
@@ -81,8 +92,8 @@ class _CartScreenState extends State<CartScreen> {
         return false;
       }
 
-      String? token =
-          await SharedPreferences.getInstance().then((v) => v.getString('token'));
+      String? token = await SharedPreferences.getInstance()
+          .then((v) => v.getString('token'));
       final prefs = await SharedPreferences.getInstance();
       String notes = notesController.text;
       await prefs.setString('order_notes', notes);
@@ -114,14 +125,15 @@ class _CartScreenState extends State<CartScreen> {
       for (int i = 0; i < products.length; i++) {
         formData.fields.addAll([
           MapEntry('products[$i][id]', products[i].data!.id.toString()),
-          MapEntry('products[$i][amount]', products[i].data!.quantity.toString()),
+          MapEntry(
+              'products[$i][amount]', products[i].data!.quantity.toString()),
           MapEntry('products[$i][packaging]',
               products[i].data!.isPackaging?.toString() ?? '0'),
         ]);
       }
 
       print('createOrder – sending request with Dio...');
-      
+
       final response = await _orderDio.post(
         '$BASE_URL/order',
         data: formData,
@@ -159,15 +171,16 @@ class _CartScreenState extends State<CartScreen> {
       print('createOrder DIO EXCEPTION: ${e.message}');
       print('createOrder – response: ${e.response?.data}');
       print('createOrder – statusCode: ${e.response?.statusCode}');
-      
+
       // Handle duplicate order_code error specifically
       if (e.response?.statusCode == 500) {
         final responseData = e.response?.data;
         if (responseData is Map) {
           final message = responseData['message']?.toString() ?? '';
-          if (message.contains('Duplicate entry') && 
+          if (message.contains('Duplicate entry') &&
               message.contains('orders_order_code_unique')) {
-            print('createOrder – Duplicate order_code detected. This may be a race condition.');
+            print(
+                'createOrder – Duplicate order_code detected. This may be a race condition.');
             // You might want to show a user-friendly message here
             // or implement retry logic with a delay
           }
@@ -193,10 +206,14 @@ class _CartScreenState extends State<CartScreen> {
         final discountValue =
             double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
         originalPrice = originalPrice * (1 - (discountValue / 100));
+      } else if (appliedPromoCode!.discountType == 'fixed') {
+        final discountValue =
+            double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
+        originalPrice = originalPrice - discountValue;
       }
     }
 
-    return originalPrice;
+    return originalPrice > 0 ? originalPrice : 0.0;
   }
 
   double _getWalletDeduction() {
@@ -213,7 +230,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   double _getAmountToPay() {
-    return _getFinalPriceDisplay();
+    return _getFinalPriceDisplay() - _getWalletDeduction();
   }
 
   Future<void> _validatePromoCode() async {
@@ -316,19 +333,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   double _calculateDiscountedPrice() {
-    final totalPrice =
-        double.tryParse(context.read<CartCubit>().totalPrice) ?? 0.0;
-
-    if (isPromoCodeApplied && appliedPromoCode != null) {
-      if (appliedPromoCode!.discountType == 'percentage') {
-        final discountValue =
-            double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
-        final discountAmount = totalPrice * (discountValue / 100);
-        return totalPrice - discountAmount;
-      }
-    }
-
-    return totalPrice;
+    return _getFinalPriceDisplay();
   }
 
   double _calculateDiscountAmount() {
@@ -340,7 +345,7 @@ class _CartScreenState extends State<CartScreen> {
         final discountValue =
             double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
         return totalPrice * (discountValue / 100);
-      }else if (appliedPromoCode!.discountType == 'fixed') {
+      } else if (appliedPromoCode!.discountType == 'fixed') {
         final discountValue =
             double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
         return discountValue;
@@ -802,7 +807,195 @@ class _CartScreenState extends State<CartScreen> {
                               },
                             ),
 
-                            const SizedBox(height: 70),
+                            const SizedBox(height: 10),
+
+                            // Similar Products Section
+                            BlocBuilder<GetPopularDealsCubit,
+                                GetPopularDealsState>(
+                              builder: (context, dealsState) {
+                                if (dealsState is GetPopularDealsSuccess) {
+                                  final deals =
+                                      dealsState.popularDeals.data ?? [];
+                                  if (deals.isEmpty) return const SizedBox();
+
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 12.0),
+                                        child: Text(
+                                          AppLocalizations.of(context)
+                                              .translate('Similar Products'),
+                                          style: GoogleFonts.lato(
+                                            textStyle: TextStyle(
+                                              fontSize:
+                                                  constraints.maxWidth * 0.045,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: constraints.maxWidth * 0.35,
+                                        child: ListView.builder(
+                                          scrollDirection: Axis.horizontal,
+                                          itemCount: deals.length,
+                                          itemBuilder: (context, index) {
+                                            final product = deals[index];
+                                            return Padding(
+                                              padding: const EdgeInsets.only(
+                                                  right: 16.0),
+                                              child: Column(
+                                                children: [
+                                                  Stack(
+                                                    alignment:
+                                                        Alignment.bottomRight,
+                                                    children: [
+                                                      CircleAvatar(
+                                                        radius: constraints
+                                                                .maxWidth *
+                                                            0.1,
+                                                        backgroundColor:
+                                                            Colors.grey[200],
+                                                        child: ClipOval(
+                                                          child:
+                                                              CachedNetworkImage(
+                                                            imageUrl:
+                                                                product.photo ??
+                                                                    '',
+                                                            width: constraints
+                                                                    .maxWidth *
+                                                                0.2,
+                                                            height: constraints
+                                                                    .maxWidth *
+                                                                0.2,
+                                                            fit: BoxFit.cover,
+                                                            placeholder: (context,
+                                                                    url) =>
+                                                                const CircularProgressIndicator(
+                                                                    strokeWidth:
+                                                                        2),
+                                                            errorWidget: (context,
+                                                                    url,
+                                                                    error) =>
+                                                                const Icon(Icons
+                                                                    .shopping_cart),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          final cartData = Data(
+                                                            id: product.id,
+                                                            title:
+                                                                product.titleEn,
+                                                            myTitle:
+                                                                product.myTitle,
+                                                            photo:
+                                                                product.photo,
+                                                            price:
+                                                                product.price,
+                                                            realPrice: product
+                                                                .realPrice,
+                                                            isPackaging: product
+                                                                    .isPackaging ??
+                                                                0,
+                                                            quantity: 1,
+                                                          );
+                                                          final productModel =
+                                                              ProductModel(
+                                                            status: true,
+                                                            data: cartData,
+                                                          );
+                                                          context
+                                                              .read<CartCubit>()
+                                                              .addProduct(
+                                                                  productModel);
+
+                                                          ScaffoldMessenger.of(
+                                                                  context)
+                                                              .showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                  '${product.myTitle} ${AppLocalizations.of(context).translate('added to cart')}'),
+                                                              duration:
+                                                                  const Duration(
+                                                                      seconds:
+                                                                          1),
+                                                              backgroundColor:
+                                                                  kMainColor,
+                                                              behavior:
+                                                                  SnackBarBehavior
+                                                                      .floating,
+                                                            ),
+                                                          );
+                                                        },
+                                                        child: Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(4),
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                            color: kMainColor,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                            boxShadow: [
+                                                              BoxShadow(
+                                                                color: Colors
+                                                                    .black26,
+                                                                blurRadius: 4,
+                                                                offset: Offset(
+                                                                    0, 2),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          child: const Icon(
+                                                            Icons.add,
+                                                            color: Colors.white,
+                                                            size: 18,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  SizedBox(
+                                                    width:
+                                                        constraints.maxWidth *
+                                                            0.2,
+                                                    child: Text(
+                                                      product.myTitle ?? '',
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                        fontSize: constraints
+                                                                .maxWidth *
+                                                            0.03,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                      const SizedBox(height: 20),
+                                    ],
+                                  );
+                                }
+                                return const SizedBox();
+                              },
+                            ),
+
+                            const SizedBox(height: 5),
 
                             // Cart Products List
                             ListView.builder(
@@ -829,89 +1022,135 @@ class _CartScreenState extends State<CartScreen> {
                               },
                             ),
 
-                            // ListView.builder(
-                            //   scrollDirection: Axis.horizontal,
-                            //   physics: const NeverScrollableScrollPhysics(),
-                            //   itemCount: state.products.length,
-                            //   // gridDelegate:
-                            //   //     SliverGridDelegateWithFixedCrossAxisCount(
-                            //   //   crossAxisCount: crossAxisCount,
-                            //   //   childAspectRatio: 1,
-                            //   //   crossAxisSpacing: gridPadding,
-                            //   //   mainAxisSpacing: gridPadding,
-                            //   // ),
-                            //   itemBuilder: (context, index) {
-                            //     final item = state.products[index];
-                            //     // return Padding(
-                            //     //   padding: const EdgeInsets.all(8.0),
-                            //     //   child: Container(
-                            //     //     alignment: Alignment.center,
-                            //     //     decoration: BoxDecoration(
-                            //     //       //color: caterogyItem[index].color,
-                            //     //       borderRadius: BorderRadius.circular(16),
-                            //     //     ),
-                            //     //     child: SingleChildScrollView(
-                            //     //       child: Column(
-                            //     //         mainAxisAlignment:
-                            //     //         MainAxisAlignment.center,
-                            //     //         children: [
-                            //     //           CircleAvatar(
-                            //     //             radius: maxWidth * 0.12,
-                            //     //             backgroundColor: Colors.grey.shade300,
-                            //     //             child: ClipOval(
-                            //     //               child: CachedNetworkImage(
-                            //     //                 imageUrl: subCategories[index]
-                            //     //                     .photo
-                            //     //                     .toString() ??
-                            //     //                     '',
-                            //     //                 placeholder: (context, url) =>
-                            //     //                 const CircularProgressIndicator(
-                            //     //                   strokeWidth: 2,
-                            //     //                   color: Colors.blueAccent,
-                            //     //                 ),
-                            //     //                 errorWidget:
-                            //     //                     (context, url, error) => Icon(
-                            //     //                   Icons.person,
-                            //     //                   size: maxWidth * 0.12,
-                            //     //                   color: Colors.grey,
-                            //     //                 ),
-                            //     //                 width: maxWidth * 0.12 * 2,
-                            //     //                 height: maxWidth * 0.12 * 2,
-                            //     //                 fit: BoxFit.cover,
-                            //     //               ),
-                            //     //             ),
-                            //     //           ),
-                            //     //           SizedBox(height: maxHeight * 0.01),
-                            //     //           Text(
-                            //     //             subCategories[index].myTitle!,
-                            //     //             textAlign: TextAlign.center,
-                            //     //             style: TextStyle(
-                            //     //               //color: Colors.white,
-                            //     //               fontSize: subtitleFontSize,
-                            //     //               fontWeight: FontWeight.bold,
-                            //     //             ),
-                            //     //           ),
-                            //     //         ],
-                            //     //       ),
-                            //     //     ),
-                            //     //   ),
-                            //     // );
-                            //     return CartItemTile(
-                            //       data: item.data!,
-                            //       onRemove: () {
-                            //         context
-                            //             .read<CartCubit>()
-                            //             .removeProduct(item);
-                            //       },
-                            //       onQuantityChange: (change) {
-                            //         context
-                            //             .read<CartCubit>()
-                            //             .updateQuantity(item, change);
-                            //       },
-                            //       constraints: constraints,
-                            //     );
-                            //   },
-                            // ),
+                            // Delivery Date & Time section
+                            Container(
+                              padding:
+                                  EdgeInsets.all(constraints.maxWidth * 0.04),
+                              margin: EdgeInsets.only(
+                                  top: constraints.maxHeight * 0.02),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    AppLocalizations.of(context)
+                                        .translate('Delivery Details'),
+                                    style: GoogleFonts.lato(
+                                      textStyle: TextStyle(
+                                        fontSize: constraints.maxWidth * 0.04,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
+                                      height: constraints.maxHeight * 0.01),
+                                  // Date Dropdown
+                                  if (isFastDelivery) ...[
+                                    SizedBox(
+                                      height: constraints.maxHeight * 0.01,
+                                    ),
+                                  ] else ...[
+                                    DropdownButtonFormField<String>(
+                                      value: selectedDeliveryDate,
+                                      decoration: InputDecoration(
+                                        labelText: AppLocalizations.of(context)
+                                            .translate('Delivery Date'),
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        filled: true,
+                                        fillColor: Colors.white,
+                                      ),
+                                      items: [
+                                        DropdownMenuItem(
+                                          value: 'today',
+                                          child: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate('Today')),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'tomorrow',
+                                          child: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate('Tomorrow')),
+                                        ),
+                                        DropdownMenuItem(
+                                          value: 'day_after_tomorrow',
+                                          child: Text(AppLocalizations.of(
+                                                  context)
+                                              .translate('Day after tomorrow')),
+                                        ),
+                                      ],
+                                      onChanged: (val) {
+                                        setState(() {
+                                          selectedDeliveryDate = val;
+                                        });
+                                      },
+                                    ),
+                                    SizedBox(
+                                        height: constraints.maxHeight * 0.015),
+                                    // Time Slot Dropdown
+                                    DropdownButtonFormField<String>(
+                                      value: selectedDeliveryTime,
+                                      decoration: InputDecoration(
+                                        labelText: AppLocalizations.of(context)
+                                            .translate('Delivery Time'),
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        filled: true,
+                                        fillColor: Colors.white,
+                                      ),
+                                      items: [
+                                        '(6-9)',
+                                        '(9-12)',
+                                        '(12-3)',
+                                        '(3-6)',
+                                        '(6-9) ',
+                                        '(9-12) '
+                                      ].map((time) {
+                                        return DropdownMenuItem(
+                                          value: time,
+                                          child: Text(time),
+                                        );
+                                      }).toList(),
+                                      onChanged: (val) {
+                                        setState(() {
+                                          selectedDeliveryTime = val;
+                                        });
+                                      },
+                                    ),
+                                  ],
+
+                                  SizedBox(
+                                      height: constraints.maxHeight * 0.01),
+                                  // Fast Delivery Checkbox
+                                  CheckboxListTile(
+                                    title: Text(
+                                      AppLocalizations.of(context)
+                                          .translate('Fast Delivery'),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                    value: isFastDelivery,
+                                    activeColor: kMainColor,
+                                    onChanged: (val) {
+                                      setState(() {
+                                        isFastDelivery = val ?? false;
+                                      });
+                                    },
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                ],
+                              ),
+                            ),
 
                             // Notes Section
                             Container(
@@ -1130,7 +1369,7 @@ class _CartScreenState extends State<CartScreen> {
                                               width:
                                                   constraints.maxWidth * 0.02),
                                           Text(
-                                            '${appliedPromoCode!.discountValue}% ${AppLocalizations.of(context).translate('discount applied')}',
+                                            '${appliedPromoCode!.discountValue}${appliedPromoCode!.discountType == 'percentage' ? '%' : ' LE'} ${AppLocalizations.of(context).translate('discount applied')}',
                                             style: TextStyle(
                                               color: Colors.green,
                                               fontSize:

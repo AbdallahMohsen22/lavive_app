@@ -181,5 +181,13 @@
   "save changes": "Save Changes",
   "Normal": "Normal",
   "Select Type": "Select Type",
-  "Your cart is empty": "Your order list is empty"
+  "Your cart is empty": "Your order list is empty",
+  "Delivery Details": "Delivery Details",
+  "Delivery Date": "Delivery Date",
+  "Today": "Today",
+  "Tomorrow": "Tomorrow",
+  "Day after tomorrow": "Day after tomorrow",
+  "Delivery Time": "Delivery Time",
+  "Fast Delivery": "Fast Delivery",
+  "Similar Products": "Similar Products"
 }
