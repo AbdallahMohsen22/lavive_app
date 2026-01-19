@@ -115,7 +115,18 @@ class _CartScreenState extends State<CartScreen> {
         MapEntry('payment_type', paymentType),
         MapEntry('notes', notes),
         MapEntry('wallet_deduction', walletDeduction.toStringAsFixed(2)),
+        MapEntry('fast_delivery', isFastDelivery.toString()),
       ]);
+
+      if (isFastDelivery) {
+        formData.fields.add(MapEntry('delivery_type', '1'));
+      } else {
+        formData.fields.add(MapEntry('delivery_type', '0'));
+        formData.fields.add(
+            MapEntry('scheduled_delivery_date', selectedDeliveryDate ?? ''));
+        formData.fields.add(
+            MapEntry('scheduled_delivery_time', selectedDeliveryTime ?? ''));
+      }
 
       if (isPromoCodeApplied && appliedPromoCode != null) {
         formData.fields.add(MapEntry('promo_code', appliedPromoCode!.code));
@@ -815,7 +826,10 @@ class _CartScreenState extends State<CartScreen> {
                               builder: (context, dealsState) {
                                 if (dealsState is GetPopularDealsSuccess) {
                                   final deals =
-                                      dealsState.popularDeals.data ?? [];
+                                      (dealsState.popularDeals.data ?? [])
+                                          .where((product) =>
+                                              (product.amount ?? 0) > 0)
+                                          .toList();
                                   if (deals.isEmpty) return const SizedBox();
 
                                   return Column(
@@ -887,6 +901,28 @@ class _CartScreenState extends State<CartScreen> {
                                                       ),
                                                       GestureDetector(
                                                         onTap: () {
+                                                          if ((product.amount ??
+                                                                  0) <=
+                                                              0) {
+                                                            ScaffoldMessenger
+                                                                    .of(context)
+                                                                .showSnackBar(
+                                                              SnackBar(
+                                                                content: Text(
+                                                                    '${product.myTitle} ${AppLocalizations.of(context).translate('out of stock')}'),
+                                                                duration:
+                                                                    const Duration(
+                                                                        seconds:
+                                                                            1),
+                                                                backgroundColor:
+                                                                    Colors.red,
+                                                                behavior:
+                                                                    SnackBarBehavior
+                                                                        .floating,
+                                                              ),
+                                                            );
+                                                            return;
+                                                          }
                                                           final cartData = Data(
                                                             id: product.id,
                                                             title:
@@ -1107,12 +1143,12 @@ class _CartScreenState extends State<CartScreen> {
                                         fillColor: Colors.white,
                                       ),
                                       items: [
-                                        '(6-9)',
-                                        '(9-12)',
-                                        '(12-3)',
-                                        '(3-6)',
-                                        '(6-9) ',
-                                        '(9-12) '
+                                        '6-9',
+                                        '9-12',
+                                        '12-3',
+                                        '3-6',
+                                        //'6-9',
+                                        //'9-12'
                                       ].map((time) {
                                         return DropdownMenuItem(
                                           value: time,
