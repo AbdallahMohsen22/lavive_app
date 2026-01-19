@@ -171,11 +171,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       case 2:
         return AppLocalizations.of(context).translate('confirmed');
       case 3:
-        return AppLocalizations.of(context).translate('shipped');
+        return AppLocalizations.of(context).translate('preparing');
       case 4:
         return AppLocalizations.of(context).translate('out for delivery');
       case 5:
         return AppLocalizations.of(context).translate('delivered');
+      case 6:
+        return AppLocalizations.of(context).translate('refunded');
       default:
         return AppLocalizations.of(context).translate('unknown status');
     }
@@ -195,6 +197,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         return Colors.teal;
       case 5:
         return Colors.green;
+      case 6:
+        return Colors.amber;
       default:
         return Colors.grey;
     }
@@ -966,9 +970,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         ),
                       ],
                     )
-                  else if ((orderStatus == 1 ||
-                          orderStatus == 2 ||
-                          orderStatus == 3) &&
+                  else if ((orderStatus == 1 || orderStatus == 2
+                      // ||orderStatus == 3
+                      ) &&
                       _remainingTime <= 0)
                     Column(
                       children: [

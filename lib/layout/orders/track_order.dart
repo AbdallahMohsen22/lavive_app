@@ -13,9 +13,10 @@ class TrackOrderView extends StatelessWidget {
     statusTexts = [
       AppLocalizations.of(context).translate("order placed"),
       AppLocalizations.of(context).translate("order confirmed"),
-      AppLocalizations.of(context).translate("order shipped"),
-      AppLocalizations.of(context).translate("order out of delivery"),
-      AppLocalizations.of(context).translate("order delivered"),
+      AppLocalizations.of(context).translate("preparing"),
+      AppLocalizations.of(context).translate("out for delivery"),
+      AppLocalizations.of(context).translate("delivered"),
+      AppLocalizations.of(context).translate("refunded"),
     ];
   }
 
