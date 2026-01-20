@@ -31,6 +31,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   int? theOrderID;
   Timer? _timer;
   int _remainingTime = 420;
+  var refundReasonController = TextEditingController();
+  one_order.OneOrderModel? orderModel;
 
   Future<void> determineOrderID() async {
     final prefs = await SharedPreferences.getInstance();
@@ -501,9 +503,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         } else if (state is GetOneOrderSuccess) {
           setState(() {
             isOrderDeleted = false;
+            orderModel = state.order;
             // Calculate remaining time based on server data
             final order = state.order.data;
             orderStatus = order?.status;
+            orderTybe = order?.type.toString();
+            if (orderTybe == "0") {
+              isOrderDeleted = true;
+            } else if (orderTybe == "1") {
+              isOrderDeleted = false;
+            }
+
             _remainingTime =
                 _calculateRemainingTime(order?.createdAt, order?.date);
 
@@ -511,25 +521,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               _startTimer();
             }
           });
+        } else if (state is RefundOrderSuccess) {
+          _showMessage(state.message);
+          BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
+        } else if (state is RefundOrderFaluire) {
+          _showMessage(state.message);
         }
       },
       builder: (context, state) {
-        if (state is GetOneOrderLoading) {
+        if (state is GetOneOrderLoading && orderModel == null) {
           return const Scaffold(
             body: Center(
               child: CircularProgressIndicator(),
             ),
           );
-        } else if (state is GetOneOrderSuccess) {
-          final order = state.order.data;
-          orderStatus = order?.status;
-          orderTybe = order?.type.toString();
-          if (orderTybe == "0") {
-            isOrderDeleted = true;
-          } else if (orderTybe == "1") {
-            isOrderDeleted = false;
-          }
+        }
 
+        if (orderModel != null) {
+          final order = orderModel!.data;
           return Scaffold(
             floatingActionButton: const MovableFloatingButton(),
             appBar: AppBar(
@@ -893,8 +902,92 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         defaultButton(
                           background: Colors.orange,
                           function: () {
-                            _showMessage(AppLocalizations.of(context)
-                                .translate('refund_order'));
+                            final GlobalKey<FormState> refundFormKey =
+                                GlobalKey<FormState>();
+                            showDialog(
+                              context: context,
+                              builder: (context) => Form(
+                                key: refundFormKey,
+                                child: AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  title: Text(AppLocalizations.of(context)
+                                      .translate('refund_order')),
+                                  content: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(AppLocalizations.of(context)
+                                          .translate('refund_reason_hint')),
+                                      const SizedBox(height: 10),
+                                      TextFormField(
+                                        controller: refundReasonController,
+                                        validator: (value) {
+                                          if (value == null ||
+                                              value.trim().isEmpty) {
+                                            return AppLocalizations.of(context)
+                                                .translate(
+                                                    'please_enter_reason');
+                                          }
+                                          if (value.trim().length < 10) {
+                                            return AppLocalizations.of(context)
+                                                .translate('reason_too_short');
+                                          }
+                                          return null;
+                                        },
+                                        decoration: InputDecoration(
+                                          hintText: AppLocalizations.of(context)
+                                              .translate('write_reason'),
+                                          hintStyle: const TextStyle(
+                                            color: Colors.grey,
+                                          ),
+                                          border: OutlineInputBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            borderSide: const BorderSide(
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                        ),
+                                        maxLines: 3,
+                                      ),
+                                    ],
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: Text(
+                                          AppLocalizations.of(context)
+                                              .translate('cancel'),
+                                          style: GoogleFonts.lato(
+                                              textStyle: const TextStyle(
+                                                  color: Colors.redAccent))),
+                                    ),
+                                    TextButton(
+                                      onPressed: () {
+                                        if (refundFormKey.currentState!
+                                            .validate()) {
+                                          context
+                                              .read<OrdersCubit>()
+                                              .refundOrder(
+                                                orderID: theOrderID!,
+                                                refundReason:
+                                                    refundReasonController.text,
+                                              );
+                                          Navigator.pop(context);
+                                          refundReasonController.clear();
+                                        }
+                                      },
+                                      child: Text(
+                                        AppLocalizations.of(context)
+                                            .translate('send'),
+                                        style: GoogleFonts.lato(
+                                            textStyle: const TextStyle(
+                                                color: Colors.black)),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
                           text: AppLocalizations.of(context)
                               .translate('refund_order'),

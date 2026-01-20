@@ -194,5 +194,11 @@
   "Day after tomorrow": "Day after tomorrow",
   "Delivery Time": "Delivery Time",
   "Fast Delivery": "Fast Delivery",
-  "Similar Products": "Similar Products"
+  "Similar Products": "Similar Products",
+  "refund_reason_hint": "Please enter the reason for refund:",
+  "write_reason": "Write reason here...",
+  "please_enter_reason": "Please enter a reason",
+  "reason_too_short": "Refund reason must be at least 10 characters",
+  "send": "Send",
+  "cancel": "Cancel"
 }

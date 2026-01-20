@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:http/http.dart' as http;
 import 'package:bloc/bloc.dart';
@@ -69,6 +70,65 @@ class OrdersCubit extends Cubit<OrdersState> {
       emit(EditOrderSuccess("Order Updated Successfully"));
     } catch (e) {
       emit(EditOrderFaluire(e.toString()));
+    }
+  }
+
+  Future<void> refundOrder(
+      {required int orderID, required String refundReason}) async {
+    try {
+      emit(RefundOrderLoading());
+      String? token;
+      final prefs = await SharedPreferences.getInstance();
+      token = prefs.getString("token");
+
+      final url = Uri.parse("$BASE_URL/refund-order/$orderID");
+      log('Refund Order URL: $url');
+      log('Refund Order Body: ${jsonEncode({'refund_reason': refundReason})}');
+
+      final response = await http.post(
+        url,
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'refund_reason': refundReason,
+        }),
+      );
+
+      log('Refund Order Status: ${response.statusCode}');
+      log('Refund Order Response: ${response.body}');
+
+      final responseBody = jsonDecode(response.body);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (responseBody['status'] == true || responseBody['code'] == 200) {
+          emit(RefundOrderSuccess(
+              responseBody['msg'] ?? "Refund requested successfully"));
+        } else {
+          emit(RefundOrderFaluire(
+              responseBody['msg'] ?? "Failed to request refund"));
+        }
+      } else if (response.statusCode == 422) {
+        String errorMsg = responseBody['message'] ?? "Validation Error";
+        if (responseBody['errors'] != null && responseBody['errors'] is Map) {
+          final errors = responseBody['errors'] as Map<String, dynamic>;
+          if (errors.isNotEmpty) {
+            final firstError = errors.values.first;
+            if (firstError is List && firstError.isNotEmpty) {
+              errorMsg = firstError[0].toString();
+            }
+          }
+        }
+        emit(RefundOrderFaluire(errorMsg));
+      } else {
+        emit(RefundOrderFaluire(responseBody['msg'] ??
+            responseBody['message'] ??
+            "An error occurred (${response.statusCode})"));
+      }
+    } catch (e) {
+      emit(RefundOrderFaluire(e.toString()));
     }
   }
 }

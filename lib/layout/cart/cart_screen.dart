@@ -1143,12 +1143,12 @@ class _CartScreenState extends State<CartScreen> {
                                         fillColor: Colors.white,
                                       ),
                                       items: [
-                                        '6 A.M - 9 A.M',
-                                        '9 A.M - 12 P.M',
-                                        '12 P.M - 3 P.M',
-                                        '3 P.M - 6 P.M',
-                                        '6 P.M - 9 P.M',
-                                        '9 P.M - 12 A.M'
+                                        '6 AM - 9 AM',
+                                        '9 AM - 12 PM',
+                                        '12 PM - 3 PM',
+                                        '3 PM - 6 PM',
+                                        '6 PM - 9 PM',
+                                        '9 PM - 12 AM',
                                       ].map((time) {
                                         return DropdownMenuItem(
                                           value: time,

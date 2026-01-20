@@ -63,3 +63,15 @@ final class EditOrderFaluire extends OrdersState {
   final String message;
   EditOrderFaluire(this.message);
 }
+
+final class RefundOrderLoading extends OrdersState {}
+
+final class RefundOrderSuccess extends OrdersState {
+  final String message;
+  RefundOrderSuccess(this.message);
+}
+
+final class RefundOrderFaluire extends OrdersState {
+  final String message;
+  RefundOrderFaluire(this.message);
+}

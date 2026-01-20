@@ -193,5 +193,11 @@
     "Day after tomorrow": "بعد غد",
     "Delivery Time": "وقت التوصيل",
     "Fast Delivery": "توصيل سريع",
-    "Similar Products": "منتجات مشابهة"
+    "Similar Products": "منتجات مشابهة",
+    "refund_reason_hint": "يرجى إدخال سبب استرداد الأموال:",
+    "write_reason": "اكتب السبب هنا...",
+    "please_enter_reason": "يرجى إدخال السبب",
+    "reason_too_short": "يجب أن يكون سبب الاسترداد 10 أحرف",
+    "send": "إرسال",
+    "cancel": "إلغاء"
 }
