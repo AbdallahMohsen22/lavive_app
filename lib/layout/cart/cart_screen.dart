@@ -6,8 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
+import 'package:vegesea/cubits/all_products_cubit/all_products_cubit.dart';
 import 'package:vegesea/cubits/cart_cubit/cart_cubit.dart';
 import 'package:vegesea/layout/cart/success_view.dart';
+import 'package:vegesea/models/all_products_model.dart' hide Data;
 import 'package:vegesea/layout/orders/orders_screen.dart';
 import 'package:vegesea/layout/orders/shipping_address_screen.dart';
 import 'package:vegesea/layout/orders/webview_screen.dart';
@@ -99,13 +101,42 @@ class _CartScreenState extends State<CartScreen> {
       await prefs.setString('order_notes', notes);
       print('createOrder – notes saved: $notes');
 
-      double originalPrice = double.tryParse(cartCubit.totalPrice) ?? 0.0;
+      double subtotal = double.tryParse(cartCubit.totalPrice) ?? 0.0;
+      double promoDiscount = 0.0;
+      if (isPromoCodeApplied && appliedPromoCode != null) {
+        if (appliedPromoCode!.discountType == 'percentage') {
+          final discountValue =
+              double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
+          promoDiscount = subtotal * (discountValue / 100);
+        } else if (appliedPromoCode!.discountType == 'fixed') {
+          promoDiscount =
+              double.tryParse(appliedPromoCode!.discountValue) ?? 0.0;
+        }
+      }
+
+      double shippingFees = 0.0;
+      final allProductsState = context.read<AllProductsCubit>().state;
+      if (allProductsState is AllProductsSuccess) {
+        shippingFees = isFastDelivery
+            ? (allProductsState.allProductsModel.deliveryPrice?.instant
+                    ?.toDouble() ??
+                0.0)
+            : (allProductsState.allProductsModel.deliveryPrice?.scheduled
+                    ?.toDouble() ??
+                0.0);
+      }
+
+      double totalBeforeWallet = (subtotal - promoDiscount) + shippingFees;
+      if (totalBeforeWallet < 0) totalBeforeWallet = 0;
+
       double walletBalance = 0.0;
       if (walletCubit.state is WalletSuccess) {
         walletBalance = (walletCubit.state as WalletSuccess).wallet.balance;
       }
       double walletDeduction = walletBalance > 0
-          ? (walletBalance >= originalPrice ? originalPrice : walletBalance)
+          ? (walletBalance >= totalBeforeWallet
+              ? totalBeforeWallet
+              : walletBalance)
           : 0.0;
 
       // Prepare FormData for Dio
@@ -227,8 +258,18 @@ class _CartScreenState extends State<CartScreen> {
     return originalPrice > 0 ? originalPrice : 0.0;
   }
 
-  double _getWalletDeduction() {
-    double finalPrice = _getFinalPriceDisplay();
+  double _getShippingFees(AllProductsModel? allProductsModel) {
+    if (allProductsModel == null || allProductsModel.deliveryPrice == null) {
+      return 0.0;
+    }
+    return isFastDelivery
+        ? (allProductsModel.deliveryPrice!.instant?.toDouble() ?? 0.0)
+        : (allProductsModel.deliveryPrice!.scheduled?.toDouble() ?? 0.0);
+  }
+
+  double _getWalletDeduction(AllProductsModel? allProductsModel) {
+    double finalPrice =
+        _getFinalPriceDisplay() + _getShippingFees(allProductsModel);
 
     if (context.read<WalletCubit>().state is WalletSuccess) {
       double walletBalance =
@@ -240,8 +281,10 @@ class _CartScreenState extends State<CartScreen> {
     return 0.0;
   }
 
-  double _getAmountToPay() {
-    return _getFinalPriceDisplay() - _getWalletDeduction();
+  double _getAmountToPay(AllProductsModel? allProductsModel) {
+    return _getFinalPriceDisplay() +
+        _getShippingFees(allProductsModel) -
+        _getWalletDeduction(allProductsModel);
   }
 
   Future<void> _validatePromoCode() async {
@@ -1420,190 +1463,205 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                             ),
                             // Price Summary
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  AppLocalizations.of(context)
-                                      .translate('Subtotal'),
-                                  style: GoogleFonts.lato(
-                                    textStyle: TextStyle(
-                                      fontSize: constraints.maxWidth * 0.045,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                                Text(
-                                  '${context.read<CartCubit>().totalPrice} LE',
-                                  style: TextStyle(
-                                    fontSize: constraints.maxWidth * 0.045,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: isPromoCodeApplied
-                                        ? TextDecoration.lineThrough
-                                        : null,
-                                    color: isPromoCodeApplied
-                                        ? Colors.grey
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (isPromoCodeApplied) ...[
-                              SizedBox(height: constraints.maxHeight * 0.01),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context)
-                                        .translate('Discount'),
-                                    style: GoogleFonts.lato(
-                                      textStyle: TextStyle(
-                                        fontSize: constraints.maxWidth * 0.045,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.green,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    '- ${_calculateDiscountAmount().toStringAsFixed(2)} LE',
-                                    style: TextStyle(
-                                      fontSize: constraints.maxWidth * 0.045,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.green,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                            // Wallet Deduction Section
-                            BlocBuilder<WalletCubit, WalletState>(
-                              builder: (context, walletState) {
-                                if (walletState is WalletSuccess &&
-                                    _getWalletDeduction() > 0) {
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                        top: constraints.maxHeight * 0.01),
-                                    child: Row(
+                            BlocBuilder<AllProductsCubit, AllProductsState>(
+                              builder: (context, allProductsState) {
+                                AllProductsModel? allProductsModel;
+                                if (allProductsState is AllProductsSuccess) {
+                                  allProductsModel =
+                                      allProductsState.allProductsModel;
+                                }
+
+                                return Column(
+                                  children: [
+                                    Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          children: [
-                                            const Icon(
-                                                Icons.account_balance_wallet,
-                                                color: Colors.blue,
-                                                size: 18),
-                                            SizedBox(
-                                                width: constraints.maxWidth *
-                                                    0.02),
-                                            Text(
-                                              AppLocalizations.of(context)
-                                                  .translate(
-                                                      'Wallet Deduction'),
-                                              style: GoogleFonts.lato(
-                                                textStyle: TextStyle(
-                                                  fontSize:
-                                                      constraints.maxWidth *
-                                                          0.045,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Colors.blue,
-                                                ),
-                                              ),
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate('Subtotal'),
+                                          style: GoogleFonts.lato(
+                                            textStyle: TextStyle(
+                                              fontSize:
+                                                  constraints.maxWidth * 0.045,
+                                              fontWeight: FontWeight.w700,
                                             ),
-                                          ],
+                                          ),
                                         ),
                                         Text(
-                                          '- ${_getWalletDeduction().toStringAsFixed(2)} LE',
+                                          '${context.read<CartCubit>().totalPrice} LE',
                                           style: TextStyle(
                                             fontSize:
                                                 constraints.maxWidth * 0.045,
                                             fontWeight: FontWeight.w600,
-                                            color: Colors.blue,
+                                            decoration: isPromoCodeApplied
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                            color: isPromoCodeApplied
+                                                ? Colors.grey
+                                                : Colors.black,
                                           ),
                                         ),
                                       ],
                                     ),
-                                  );
-                                }
-                                return const SizedBox();
+                                    if (isPromoCodeApplied) ...[
+                                      SizedBox(
+                                          height: constraints.maxHeight * 0.01),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            AppLocalizations.of(context)
+                                                .translate('Discount'),
+                                            style: GoogleFonts.lato(
+                                              textStyle: TextStyle(
+                                                fontSize: constraints.maxWidth *
+                                                    0.045,
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.green,
+                                              ),
+                                            ),
+                                          ),
+                                          Text(
+                                            '- ${_calculateDiscountAmount().toStringAsFixed(2)} LE',
+                                            style: TextStyle(
+                                              fontSize:
+                                                  constraints.maxWidth * 0.045,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.green,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                    SizedBox(
+                                        height: constraints.maxHeight * 0.01),
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate('Shipping fees'),
+                                          style: GoogleFonts.lato(
+                                            textStyle: TextStyle(
+                                              fontSize:
+                                                  constraints.maxWidth * 0.045,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          '${_getShippingFees(allProductsModel).toStringAsFixed(2)} LE',
+                                          style: TextStyle(
+                                              fontSize:
+                                                  constraints.maxWidth * 0.045,
+                                              fontWeight: FontWeight.w600),
+                                        ),
+                                      ],
+                                    ),
+                                    // Wallet Deduction Section
+                                    BlocBuilder<WalletCubit, WalletState>(
+                                      builder: (context, walletState) {
+                                        if (walletState is WalletSuccess &&
+                                            _getWalletDeduction(
+                                                    allProductsModel) >
+                                                0) {
+                                          return Padding(
+                                            padding: EdgeInsets.only(
+                                                top: constraints.maxHeight *
+                                                    0.01),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    const Icon(
+                                                        Icons
+                                                            .account_balance_wallet,
+                                                        color: Colors.blue,
+                                                        size: 18),
+                                                    SizedBox(
+                                                        width: constraints
+                                                                .maxWidth *
+                                                            0.02),
+                                                    Text(
+                                                      AppLocalizations.of(
+                                                              context)
+                                                          .translate(
+                                                              'Wallet Deduction'),
+                                                      style: GoogleFonts.lato(
+                                                        textStyle: TextStyle(
+                                                          fontSize: constraints
+                                                                  .maxWidth *
+                                                              0.045,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          color: Colors.blue,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                Text(
+                                                  '- ${_getWalletDeduction(allProductsModel).toStringAsFixed(2)} LE',
+                                                  style: TextStyle(
+                                                    fontSize:
+                                                        constraints.maxWidth *
+                                                            0.045,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Colors.blue,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        }
+                                        return const SizedBox();
+                                      },
+                                    ),
+                                    SizedBox(
+                                        height: constraints.maxHeight * 0.01),
+                                    // Final Total Section
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(context)
+                                              .translate(isPromoCodeApplied ||
+                                                      _getWalletDeduction(
+                                                              allProductsModel) >
+                                                          0
+                                                  ? 'Total to Pay'
+                                                  : 'Total'),
+                                          style: GoogleFonts.lato(
+                                            textStyle: TextStyle(
+                                              fontSize:
+                                                  constraints.maxWidth * 0.05,
+                                              fontWeight: FontWeight.w900,
+                                              color: kMainColor,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          '${_getAmountToPay(allProductsModel).toStringAsFixed(2)} LE',
+                                          style: TextStyle(
+                                            fontSize:
+                                                constraints.maxWidth * 0.05,
+                                            fontWeight: FontWeight.w900,
+                                            color: kMainColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                );
                               },
                             ),
-                            SizedBox(height: constraints.maxHeight * 0.01),
-                            // Final Total Section
-                            if (isPromoCodeApplied ||
-                                _getWalletDeduction() > 0) ...[
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context)
-                                        .translate('Total to Pay'),
-                                    style: GoogleFonts.lato(
-                                      textStyle: TextStyle(
-                                        fontSize: constraints.maxWidth * 0.05,
-                                        fontWeight: FontWeight.w900,
-                                        color: kMainColor,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${_getAmountToPay().toStringAsFixed(2)} LE',
-                                    style: TextStyle(
-                                      fontSize: constraints.maxWidth * 0.05,
-                                      fontWeight: FontWeight.w900,
-                                      color: kMainColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ] else ...[
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context)
-                                        .translate('Shipping fees'),
-                                    style: GoogleFonts.lato(
-                                      textStyle: TextStyle(
-                                        fontSize: constraints.maxWidth * 0.045,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${0} LE',
-                                    style: TextStyle(
-                                        fontSize: constraints.maxWidth * 0.045,
-                                        fontWeight: FontWeight.w600),
-                                  ),
-                                ],
-                              ),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    AppLocalizations.of(context)
-                                        .translate('Total'),
-                                    style: GoogleFonts.lato(
-                                      textStyle: TextStyle(
-                                        fontSize: constraints.maxWidth * 0.045,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${context.read<CartCubit>().totalPrice} LE',
-                                    style: TextStyle(
-                                        fontSize: constraints.maxWidth * 0.045,
-                                        fontWeight: FontWeight.w600),
-                                  ),
-                                ],
-                              ),
-                            ],
                             SizedBox(height: constraints.maxHeight * 0.02),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 20),

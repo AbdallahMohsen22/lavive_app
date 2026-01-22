@@ -184,7 +184,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "\$ ${deals.price?.toString() ?? 'No Price'}",
+                                "${deals.price?.toString()  ?? 'No Price'} L.E",
                                 style: TextStyle(
                                   color: Colors.amber,
                                   fontSize: fontSize * 1.1,
@@ -229,9 +229,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                 ),
                               ),
                               Text(
-                                quantityProvider
-                                    .getQuantity(productId)
-                                    .toString(),
+                                "${quantityProvider.getQuantity(productId).toString()} ${AppLocalizations.of(context).translate("kg")}",
                                 style: TextStyle(
                                   fontSize: fontSize,
                                   fontWeight: FontWeight.bold,
@@ -285,7 +283,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                               SizedBox(width: screenSize.width * 0.01),
                               Text(
                                 (deals.amount ?? 0) > 0
-                                    ? '${AppLocalizations.of(context).translate("In Stock")}: ${deals.amount}'
+                                    ? AppLocalizations.of(context).translate("In Stock")
                                     : AppLocalizations.of(context)
                                         .translate("Out of Stock"),
                                 style: TextStyle(

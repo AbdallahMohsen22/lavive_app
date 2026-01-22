@@ -308,7 +308,7 @@ class _ProductScreenState extends State<ProductScreen> {
                                       ),
                                       SizedBox(width: size.width * 0.04),
                                       Text(
-                                        '$quantity',
+                                        '$quantity ${AppLocalizations.of(context).translate("kg")}',
                                         style: TextStyle(
                                             fontSize: size.width * 0.05,
                                             fontWeight: FontWeight.bold),

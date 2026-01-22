@@ -1,12 +1,25 @@
 class AllProductsModel {
+  int? time;
+  DeliveryPrice? deliveryPrice;
+  List<Data>? data;
   bool? status;
   int? code;
   String? msg;
-  List<Data>? data;
 
-  AllProductsModel({this.status, this.code, this.msg, this.data});
+  AllProductsModel({
+    this.time,
+    this.deliveryPrice,
+    this.data,
+    this.status,
+    this.code,
+    this.msg,
+  });
 
   AllProductsModel.fromJson(Map<String, dynamic> json) {
+    time = json['time'];
+    deliveryPrice = json['delivery_price'] != null
+        ? DeliveryPrice.fromJson(json['delivery_price'])
+        : null;
     status = json['status'];
     code = json['code'];
     msg = json['msg'];
@@ -20,12 +33,35 @@ class AllProductsModel {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
+    data['time'] = time;
+    if (deliveryPrice != null) {
+      data['delivery_price'] = deliveryPrice!.toJson();
+    }
     data['status'] = status;
     data['code'] = code;
     data['msg'] = msg;
     if (this.data != null) {
       data['data'] = this.data!.map((v) => v.toJson()).toList();
     }
+    return data;
+  }
+}
+
+class DeliveryPrice {
+  int? instant;
+  int? scheduled;
+
+  DeliveryPrice({this.instant, this.scheduled});
+
+  DeliveryPrice.fromJson(Map<String, dynamic> json) {
+    instant = json['instant'];
+    scheduled = json['scheduled'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['instant'] = instant;
+    data['scheduled'] = scheduled;
     return data;
   }
 }
@@ -49,7 +85,7 @@ class Data {
   int? categoryId;
   String? createdAt;
   String? updatedAt;
-  Null deletedAt;
+  dynamic deletedAt;
   int? countryId;
   int? brandId;
   int? typeId;
@@ -61,36 +97,37 @@ class Data {
   String? myDescription;
   String? packaging;
 
-  Data(
-      {this.id,
-      this.titleEn,
-      this.titleAr,
-      this.photo,
-      this.minimumOrder,
-      this.order,
-      this.isActive,
-      this.price,
-      this.realPrice,
-      this.code,
-      this.amount,
-      this.descriptionEn,
-      this.descriptionAr,
-      this.active,
-      this.unitId,
-      this.categoryId,
-      this.createdAt,
-      this.updatedAt,
-      this.deletedAt,
-      this.countryId,
-      this.brandId,
-      this.typeId,
-      this.manufactureId,
-      this.isPackaging,
-      this.rate,
-      this.subCategoryId,
-      this.myTitle,
-      this.myDescription,
-      this.packaging});
+  Data({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.photo,
+    this.minimumOrder,
+    this.order,
+    this.isActive,
+    this.price,
+    this.realPrice,
+    this.code,
+    this.amount,
+    this.descriptionEn,
+    this.descriptionAr,
+    this.active,
+    this.unitId,
+    this.categoryId,
+    this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+    this.countryId,
+    this.brandId,
+    this.typeId,
+    this.manufactureId,
+    this.isPackaging,
+    this.rate,
+    this.subCategoryId,
+    this.myTitle,
+    this.myDescription,
+    this.packaging,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
