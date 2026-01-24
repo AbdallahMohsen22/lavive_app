@@ -35,19 +35,6 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  // Scroll to the bottom of the list
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -120,9 +107,8 @@ class _ChatScreenState extends State<ChatScreen> {
                           SendMessageModel(message: textController.text);
                       await BlocProvider.of<ChatCubit>(context)
                           .sendMessageCubit(message);
-                      await BlocProvider.of<ChatCubit>(context).getMyChat();
                       textController.clear();
-                      _scrollToBottom(); // Scroll to bottom after sending a message
+                      // The scrollToBottom is now handled by ChatMessageList listener
                     },
                   ),
                 ],
@@ -149,11 +135,14 @@ class ChatMessageList extends StatelessWidget {
             return const Center(child: Text("No messages yet."));
           }
 
-          // Scroll to the bottom when messages are loaded
+          // Scroll to the bottom when messages are loaded or updated
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (scrollController.hasClients) {
-              scrollController
-                  .jumpTo(scrollController.position.maxScrollExtent);
+              scrollController.animateTo(
+                scrollController.position.maxScrollExtent,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+              );
             }
           });
 

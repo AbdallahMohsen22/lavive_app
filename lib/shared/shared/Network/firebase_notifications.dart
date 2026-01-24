@@ -48,7 +48,19 @@ class FirebaseNotifications {
     const InitializationSettings initializationSettings =
         InitializationSettings(android: initializationSettingsAndroid);
 
-    _flutterLocalNotificationsPlugin.initialize(initializationSettings);
+    _flutterLocalNotificationsPlugin.initialize(
+      initializationSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        log("Local Notification Clicked: ${response.payload}");
+        // We can pass a payload when showing the notification to handle it here
+        if (response.payload != null) {
+          // If you have specific logic based on payload, add it here
+          Go.to(const ChatScreen());
+        } else {
+          Go.to(const ChatScreen());
+        }
+      },
+    );
   }
 
   Future<void> _showNotification(RemoteMessage message) async {
@@ -59,22 +71,35 @@ class FirebaseNotifications {
       importance: Importance.high,
       priority: Priority.high,
       playSound: true,
-      //sound: RawResourceAndroidNotificationSound('notification_sound'), // Custom sound
     );
 
     const NotificationDetails notificationDetails =
         NotificationDetails(android: androidDetails);
 
     await _flutterLocalNotificationsPlugin.show(
-      0, // Notification ID
+      DateTime.now().millisecond, // Unique ID
       message.notification?.title ?? "New Message",
       message.notification?.body ?? "You have received a message",
       notificationDetails,
+      payload: 'chat', // Add payload to identify it as a chat message
     );
   }
 
   void _handleMessage(RemoteMessage? message) async {
     if (message == null) return;
+
+    log("Handling notification message: ${message.data}");
+
+    // Better chat check: either by title or a 'type' field in data
+    bool isChat = message.notification?.title == "لديك رسالة جديدة" ||
+        message.notification?.title == "New Message" ||
+        message.data['type'] == 'chat';
+
+    if (isChat) {
+      log("Opening Chat Screen from notification");
+      Go.to(const ChatScreen());
+      return;
+    }
 
     int? categoryID = int.tryParse(message.data['category_id'] ?? '');
     int? productID = int.tryParse(message.data['product_id'] ?? '');
@@ -86,11 +111,6 @@ class FirebaseNotifications {
     if (categoryID != null) prefs.setInt("category_id", categoryID);
     if (productID != null) prefs.setInt("product_id", productID);
     if (orderID != null) prefs.setInt("order_id", orderID);
-
-    if (message.notification?.title == "لديك رسالة جديدة") {
-      Go.to(const ChatScreen());
-      return;
-    }
 
     if (orderID != null) {
       Go.toName("order_details_page", arguments: orderID);
@@ -111,7 +131,18 @@ class FirebaseNotifications {
   }
 
   Future<void> _handleBackgroundNotification() async {
-    FirebaseMessaging.instance.getInitialMessage().then(_handleMessage);
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessage);
+    // When the app is opened from a terminated state
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message != null) {
+        log("App opened from terminated state via notification");
+        _handleMessage(message);
+      }
+    });
+
+    // When the app is in background but not terminated
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      log("App opened from background via notification");
+      _handleMessage(message);
+    });
   }
 }
