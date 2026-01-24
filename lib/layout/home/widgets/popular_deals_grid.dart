@@ -184,7 +184,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "${deals.price?.toString()  ?? 'No Price'} L.E",
+                                "${deals.price?.toString() ?? 'No Price'} L.E",
                                 style: TextStyle(
                                   color: Colors.amber,
                                   fontSize: fontSize * 1.1,
@@ -283,7 +283,8 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                               SizedBox(width: screenSize.width * 0.01),
                               Text(
                                 (deals.amount ?? 0) > 0
-                                    ? AppLocalizations.of(context).translate("In Stock")
+                                    ? AppLocalizations.of(context)
+                                        .translate("In Stock")
                                     : AppLocalizations.of(context)
                                         .translate("Out of Stock"),
                                 style: TextStyle(
@@ -446,62 +447,4 @@ Widget buildAddToCartButton(BuildContext context, dynamic deals) {
       ),
     ),
   );
-}
-
-void showSnackBarMessage(
-    BuildContext context, String message, Color color, IconData icon) {
-  final overlay = Overlay.of(context);
-  final overlayEntry = OverlayEntry(
-    builder: (context) => Positioned(
-      top: MediaQuery.of(context).size.height * 0.70,
-      left: MediaQuery.of(context).size.width * 0.1,
-      right: MediaQuery.of(context).size.width * 0.1,
-      child: Material(
-        color: Colors.transparent,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                color: Colors.white,
-                size: 24,
-              ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  message,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
-
-  overlay.insert(overlayEntry);
-
-  Future.delayed(const Duration(seconds: 2), () {
-    overlayEntry.remove();
-  });
 }

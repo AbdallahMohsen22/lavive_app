@@ -7,7 +7,6 @@ import 'package:shimmer/shimmer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/cubits/cart_cubit/cart_cubit.dart';
 import 'package:vegesea/cubits/get_sub_products_cubit/get_sub_products_cubit.dart';
-import 'package:vegesea/layout/home/widgets/popular_deals_grid.dart';
 import 'package:vegesea/layout/home/widgets/sub_categories_list.dart';
 import 'package:vegesea/layout/product_screen/product_screen.dart';
 import 'package:vegesea/models/one_product_model.dart';

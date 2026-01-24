@@ -9,7 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/cubits/cart_cubit/cart_cubit.dart';
 import 'package:vegesea/cubits/get_one_product_cubit/get_one_product_cubit.dart';
 import 'package:vegesea/layout/Auth/login.dart';
-import 'package:vegesea/layout/home/widgets/popular_deals_grid.dart';
 import 'package:vegesea/models/favorite_models.dart' as favorites;
 import 'package:vegesea/models/one_product_model.dart';
 import 'package:vegesea/services/favorite_services.dart';
@@ -157,38 +156,43 @@ class _ProductScreenState extends State<ProductScreen> {
                     size: size.width * 0.1,
                   )),
               actions: [
-                IconButton(
-                  onPressed: () async {
-                    bool? isSignInDone = false;
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: IconButton(
+                    onPressed: () async {
+                      bool? isSignInDone = false;
 
-                    await SharedPreferences.getInstance().then((prefs) {
-                      setState(() {
-                        isSignInDone = prefs.getBool("IsSignInDone") ?? false;
+                      await SharedPreferences.getInstance().then((prefs) {
+                        setState(() {
+                          isSignInDone = prefs.getBool("IsSignInDone") ?? false;
+                        });
                       });
-                    });
 
-                    if (isSignInDone == true) {
-                      if (isFavorite) {
-                        deleteFromFavoriteService(product.id!);
+                      if (isSignInDone == true) {
+                        if (isFavorite) {
+                          deleteFromFavoriteService(product.id!);
+                        } else {
+                          addToFavoriteService(favoriteProduct);
+                        }
+
+                        updateFavoriteStatus();
                       } else {
-                        addToFavoriteService(favoriteProduct);
+                        navigateTo(context, const ShopLoginScreen());
                       }
-
-                      updateFavoriteStatus();
-                    } else {
-                      navigateTo(context, const ShopLoginScreen());
-                    }
-                  },
-                  icon: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
-                    size: size.width * 0.085,
+                    },
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                      size: size.width * 0.085,
+                      color: Colors.red,
+                    ),
                   ),
                 ),
-                SvgPicture.asset(
-                  "assets/images/home_icons/vertical_dots.svg",
-                  height: size.height * 0.035,
-                  color: Colors.white,
-                )
+
+                // SvgPicture.asset(
+                //   "assets/images/home_icons/vertical_dots.svg",
+                //   height: size.height * 0.035,
+                //   color: Colors.white,
+                // )
               ],
             ),
             body: Padding(

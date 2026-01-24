@@ -36,7 +36,7 @@ class Data {
   String? titleAr;
   String? descriptionEn;
   String? descriptionAr;
-  Null link;
+  dynamic link;
   String? photo;
   String? createdAt;
   String? updatedAt;

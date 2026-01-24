@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:vegesea/cubits/banners_cubit/banners_cubit.dart';
+import 'package:vegesea/layout/home/sliding_details.dart';
+import 'package:vegesea/models/banners_model.dart' as banner_model;
+import 'package:vegesea/shared/shared/components/components.dart';
 
 class SlidingItem extends StatefulWidget {
   const SlidingItem({super.key});
@@ -69,41 +72,51 @@ class _SlidingItemState extends State<SlidingItem> {
     super.dispose();
   }
 
-  Widget _buildBannerItem(String imageUrl, {bool isAsset = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: SizedBox(
-        width: 320.w,
-        height: 200.h,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(15),
-          child: isAsset
-              ? Image.asset(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.error),
-                    );
-                  },
-                )
-              : CachedNetworkImage(
-                  imageUrl: imageUrl,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    color: Colors.grey[300],
-                    child: const Center(
-                      child: CircularProgressIndicator(),
+  Widget _buildBannerItem(banner_model.Data banner, {bool isAsset = false}) {
+    return GestureDetector(
+      onTap: () {
+        if (!isAsset) {
+          navigateTo(context, SlidingDetails(banner: banner));
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: SizedBox(
+          width: 320.w,
+          height: 200.h,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(15),
+            child: Hero(
+              tag: 'banner_${banner.id}',
+              child: isAsset
+                  ? Image.asset(
+                      banner.photo ?? "",
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.error),
+                        );
+                      },
+                    )
+                  : CachedNetworkImage(
+                      imageUrl: banner.photo ?? "",
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        color: Colors.grey[300],
+                        child: const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) {
+                        return Container(
+                          color: Colors.grey[300],
+                          child: const Icon(Icons.error),
+                        );
+                      },
                     ),
-                  ),
-                  errorWidget: (context, url, error) {
-                    return Container(
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.error),
-                    );
-                  },
-                ),
+            ),
+          ),
         ),
       ),
     );
@@ -143,7 +156,6 @@ class _SlidingItemState extends State<SlidingItem> {
         } else if (state is BannersSuccess) {
           final banners = state.bannersModel.data;
 
-          // ✅ تحقق من وجود بيانات
           if (banners == null || banners.isEmpty) {
             return _buildStaticBanners();
           }
@@ -154,16 +166,15 @@ class _SlidingItemState extends State<SlidingItem> {
               controller: _scrollController,
               padding: const EdgeInsets.symmetric(vertical: 8),
               scrollDirection: Axis.horizontal,
-              itemCount: banners.length, // ✅ استخدم طول الـ banners الحقيقي
+              itemCount: banners.length,
               itemBuilder: (context, index) {
                 return _buildBannerItem(
-                  banners[index].photo ?? "",
+                  banners[index],
                 );
               },
             ),
           );
         } else if (state is BannersFailure) {
-          // Check cached banners
           if (cubit.cachedBanners?.data?.isNotEmpty == true) {
             final cachedBanners = cubit.cachedBanners!.data!;
             return SizedBox(
@@ -175,7 +186,7 @@ class _SlidingItemState extends State<SlidingItem> {
                 itemCount: cachedBanners.length,
                 itemBuilder: (context, index) {
                   return _buildBannerItem(
-                    cachedBanners[index].photo ?? "",
+                    cachedBanners[index],
                   );
                 },
               ),
@@ -191,11 +202,27 @@ class _SlidingItemState extends State<SlidingItem> {
   }
 
   Widget _buildStaticBanners() {
-    final List<String> staticBanners = [
-      "assets/images/banner1.png",
-      "assets/images/banner2.png",
-      "assets/images/banner3.png",
-      "assets/images/banner4.png",
+    final List<banner_model.Data> staticBanners = [
+      banner_model.Data(
+          id: -1,
+          photo: "assets/images/banner1.png",
+          myTitle: "Offer 1",
+          myDescription: "Description 1"),
+      banner_model.Data(
+          id: -2,
+          photo: "assets/images/banner2.png",
+          myTitle: "Offer 2",
+          myDescription: "Description 2"),
+      banner_model.Data(
+          id: -3,
+          photo: "assets/images/banner3.png",
+          myTitle: "Offer 3",
+          myDescription: "Description 3"),
+      banner_model.Data(
+          id: -4,
+          photo: "assets/images/banner4.png",
+          myTitle: "Offer 4",
+          myDescription: "Description 4"),
     ];
 
     return SizedBox(
