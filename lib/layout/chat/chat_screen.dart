@@ -103,12 +103,22 @@ class _ChatScreenState extends State<ChatScreen> {
                   ChatInputField(
                     textController: textController,
                     onSendMessage: () async {
+                      if (textController.text.trim().isEmpty) return;
                       final message =
                           SendMessageModel(message: textController.text);
+                      textController.clear();
+
+                      // Scroll to bottom immediately (offset 0 in reverse mode)
+                      if (_scrollController.hasClients) {
+                        _scrollController.animateTo(
+                          0.0,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                        );
+                      }
+
                       await BlocProvider.of<ChatCubit>(context)
                           .sendMessageCubit(message);
-                      textController.clear();
-                      // The scrollToBottom is now handled by ChatMessageList listener
                     },
                   ),
                 ],
@@ -128,89 +138,102 @@ class ChatMessageList extends StatelessWidget {
     return BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) {
         final chatCubit = BlocProvider.of<ChatCubit>(context);
+        List<Messages> messages = [];
+
         if (state is GetMyChatSuccess) {
-          final messages = state.myChat.data!.messages ?? [];
-
-          if (messages.isEmpty) {
-            return const Center(child: Text("No messages yet."));
-          }
-
-          // Scroll to the bottom when messages are loaded or updated
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (scrollController.hasClients) {
-              scrollController.animateTo(
-                scrollController.position.maxScrollExtent,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOut,
-              );
-            }
-          });
-
-          return ListView.builder(
-            controller: scrollController,
-            itemCount: messages.length,
-            itemBuilder: (context, index) {
-              final message = messages[index];
-              final isSender = message.adminId == null;
-
-              return Align(
-                alignment:
-                    isSender ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: isSender ? kMainColor : Colors.grey[300],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    message.message ?? "Empty message",
-                    style: TextStyle(
-                        color: isSender ? Colors.white : Colors.black),
-                  ),
-                ),
-              );
-            },
-          );
-        } else if (state is GetMyChatFaluire) {
-          return Center(child: Text("Error: ${state.errMessage}"));
-        } else {
-          // Display cached messages if state is loading and cached messages exist
-          final cachedMessages = chatCubit.cachedMessages?.data?.messages ?? [];
-
-          if (cachedMessages.isEmpty) {
-            return const Center(child: Text("No messages yet."));
-          }
-
-          return ListView.builder(
-            controller: scrollController,
-            itemCount: cachedMessages.length,
-            itemBuilder: (context, index) {
-              final message = cachedMessages[index];
-              final isSender = message.adminId == null;
-
-              return Align(
-                alignment:
-                    isSender ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  padding: const EdgeInsets.all(10),
-                  margin:
-                      const EdgeInsets.symmetric(vertical: 5, horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: isSender ? kMainColor : Colors.grey[300],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    message.message ?? "Empty message",
-                    style: TextStyle(
-                        color: isSender ? Colors.white : Colors.black),
-                  ),
-                ),
-              );
-            },
-          );
+          messages = state.myChat.data!.messages ?? [];
+        } else if (chatCubit.cachedMessages?.data?.messages != null) {
+          messages = chatCubit.cachedMessages!.data!.messages!;
         }
+
+        if (messages.isEmpty) {
+          if (state is ChatInitial) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          return const Center(child: CircularProgressIndicator());
+          /* return Center(
+              child: Text(
+            AppLocalizations.of(context).translate("No messages yet."),
+            style: GoogleFonts.poppins(color: Colors.grey),
+          ));*/
+        }
+
+        // Reverse messages so the newest is at the bottom (index 0) in the reversed list view
+        final reversedMessages = messages.reversed.toList();
+
+        return ListView.builder(
+          reverse: true, // Start from bottom
+          controller: scrollController,
+          padding: const EdgeInsets.only(top: 16, bottom: 16),
+          itemCount: reversedMessages.length,
+          itemBuilder: (context, index) {
+            final message = reversedMessages[index];
+            final isSender = message.adminId == null;
+            final isSending = message.id == null;
+
+            return Align(
+              alignment:
+                  isSender ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width * 0.75,
+                ),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                margin: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  color: isSender ? kMainColor : Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(20),
+                    topRight: const Radius.circular(20),
+                    bottomLeft:
+                        isSender ? const Radius.circular(20) : Radius.zero,
+                    bottomRight:
+                        isSender ? Radius.zero : const Radius.circular(20),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      message.message ?? "",
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: isSender ? Colors.white : Colors.black87,
+                          fontSize: 15,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    if (isSender) ...[
+                      const SizedBox(height: 6),
+                      if (isSending)
+                        const Icon(
+                          Icons.access_time_rounded,
+                          size: 14,
+                          color: Colors.white70,
+                        )
+                      else
+                        const Icon(
+                          Icons.done_all_rounded,
+                          size: 16,
+                          color: Colors.white70,
+                        ),
+                    ]
+                  ],
+                ),
+              ),
+            );
+          },
+        );
       },
     );
   }

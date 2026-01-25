@@ -146,10 +146,16 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   void _addNewMessageToState(Messages newMessage) {
+    MessageModel? currentModel;
     if (state is GetMyChatSuccess) {
-      final currentState = state as GetMyChatSuccess;
+      currentModel = (state as GetMyChatSuccess).myChat;
+    } else {
+      currentModel = cachedMessages;
+    }
+
+    if (currentModel?.data != null) {
       List<Messages> currentMessages =
-          List.from(currentState.myChat.data?.messages ?? []);
+          List.from(currentModel!.data!.messages ?? []);
 
       // Avoid duplicate messages if the message already exists (e.g. by ID or content/time)
       final bool alreadyExists = currentMessages.any((m) =>
@@ -163,20 +169,14 @@ class ChatCubit extends Cubit<ChatState> {
         currentMessages.add(newMessage);
 
         final updatedData =
-            currentState.myChat.data?.copyWith(messages: currentMessages);
-        final updatedChat = currentState.myChat.copyWith(data: updatedData);
+            currentModel.data!.copyWith(messages: currentMessages);
+        final updatedChat = currentModel.copyWith(data: updatedData);
+
+        // Update cache immediately so fallback UI (during SendMessageSuccess) is correct
+        cachedMessages = updatedChat;
 
         emit(GetMyChatSuccess(myChat: updatedChat));
       }
-    } else if (cachedMessages != null) {
-      // If not in success state but have cache, update it and emit success
-      List<Messages> currentMessages =
-          List.from(cachedMessages!.data?.messages ?? []);
-      currentMessages.add(newMessage);
-      final updatedData =
-          cachedMessages!.data?.copyWith(messages: currentMessages);
-      cachedMessages = cachedMessages!.copyWith(data: updatedData);
-      emit(GetMyChatSuccess(myChat: cachedMessages!));
     }
   }
 
