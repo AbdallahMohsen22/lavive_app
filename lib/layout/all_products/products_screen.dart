@@ -294,7 +294,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           _loadFavoriteStatus(productID);
                           double unitPrice = double.parse(
                               productsList.products![index].price!);
-                          int quantity =
+                          double quantity =
                               quantityProvider.getQuantity(productID);
                           double totalPrice = unitPrice * quantity;
                           return Padding(
@@ -375,7 +375,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                               // onTap: () => quantityProvider
                                               //     .increaseQuantity(productID),
                                               onTap: () {
-                                                int currentQty =
+                                                double currentQty =
                                                     quantityProvider
                                                         .getQuantity(productID);
                                                 int availableStock =
@@ -610,7 +610,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 }
 
-void addToCart(BuildContext context, dynamic product, int quantity) async {
+void addToCart(BuildContext context, dynamic product, double quantity) async {
   bool isSignInDone = await SharedPreferences.getInstance()
       .then((prefs) => prefs.getBool("IsSignInDone") ?? false);
 

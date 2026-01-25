@@ -70,7 +70,7 @@ class DataAdapter extends TypeAdapter<Data> {
       amount: fields[6] as int?,
       description: fields[7] as String?,
       subCategory: fields[8] as SubCategory?,
-      quantity: fields[9] as int?,
+      quantity: fields[9] as double?,
       myTitle: fields[11] as String?,
       myDescription: fields[12] as String?,
       packaging: fields[13] as String?,

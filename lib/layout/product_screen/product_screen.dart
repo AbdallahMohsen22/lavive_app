@@ -82,7 +82,8 @@ class _ProductScreenState extends State<ProductScreen> {
     prefs.remove('product_id');
   }
 
-  void addToCart(Data product, int quantity, {String isPackaging = "0"}) async {
+  void addToCart(Data product, double quantity,
+      {String isPackaging = "0"}) async {
     bool isSignInDone = await SharedPreferences.getInstance()
         .then((prefs) => prefs.getBool("IsSignInDone") ?? false);
 
@@ -131,7 +132,7 @@ class _ProductScreenState extends State<ProductScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final quantityProvider = Provider.of<QuantityProvider>(context);
-    int quantity = quantityProvider.getQuantity(theProductID ?? "1");
+    double quantity = quantityProvider.getQuantity(theProductID ?? "1");
 
     return BlocBuilder<GetOneProductCubit, GetOneProductState>(
       builder: (context, state) {
@@ -275,7 +276,8 @@ class _ProductScreenState extends State<ProductScreen> {
                             ),
                             SizedBox(height: size.height * 0.02),
                             Text(
-                              AppLocalizations.of(context).translate("price"),
+                              AppLocalizations.of(context)
+                                  .translate("pricePerKilo"),
                               style: TextStyle(fontSize: size.width * 0.04),
                             ),
                             Row(
@@ -328,8 +330,9 @@ class _ProductScreenState extends State<ProductScreen> {
                                         ),
                                         child: GestureDetector(
                                             onTap: () {
-                                              int currentQty = quantityProvider
-                                                  .getQuantity(theProductID!);
+                                              double currentQty =
+                                                  quantityProvider.getQuantity(
+                                                      theProductID!);
                                               int availableStock =
                                                   product.amount ?? 0;
 
@@ -390,7 +393,8 @@ class _ProductScreenState extends State<ProductScreen> {
                                 SizedBox(width: size.width * 0.01),
                                 Text(
                                   (product.amount ?? 0) > 0
-                                      ? '${AppLocalizations.of(context).translate("In Stock")}: ${product.amount}'
+                                      ? AppLocalizations.of(context)
+                                          .translate("In Stock")
                                       : AppLocalizations.of(context)
                                           .translate("Out of Stock"),
                                   style: TextStyle(

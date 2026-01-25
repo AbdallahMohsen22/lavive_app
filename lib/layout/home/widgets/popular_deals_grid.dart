@@ -237,7 +237,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                               ),
                               GestureDetector(
                                 onTap: () {
-                                  int currentQty =
+                                  double currentQty =
                                       quantityProvider.getQuantity(productId);
                                   int availableStock = deals.amount ?? 0;
 
@@ -348,7 +348,7 @@ Widget buildAddToCartButton(BuildContext context, dynamic deals) {
   final screenSize = MediaQuery.of(context).size;
   final quantityProvider = Provider.of<QuantityProvider>(context);
   String productId = deals.id.toString();
-  int quantity = quantityProvider.getQuantity(productId);
+  double quantity = quantityProvider.getQuantity(productId);
   int availableStock = deals.amount ?? 0;
   bool isOutOfStock = availableStock <= 0;
 

@@ -43,9 +43,9 @@ class CartCubit extends Cubit<CartState> {
       if (existingProductIndex != -1) {
         // Update quantity of existing item
         final updatedProducts = List<ProductModel>.from(currentProducts);
-        int newQuantity =
+        double newQuantity =
             (updatedProducts[existingProductIndex].data?.quantity ?? 0) +
-                (product.data?.quantity ?? 1);
+                (product.data?.quantity ?? 1.0);
         updatedProducts[existingProductIndex].data?.quantity = newQuantity;
         emit(CartSuccess(updatedProducts));
       } else {
@@ -61,7 +61,7 @@ class CartCubit extends Cubit<CartState> {
     saveCartToStorage();
   }
 
-  void updateQuantity(ProductModel product, int change) {
+  void updateQuantity(ProductModel product, double change) {
     if (state is CartSuccess) {
       final currentProducts =
           List<ProductModel>.from((state as CartSuccess).products);
@@ -70,7 +70,7 @@ class CartCubit extends Cubit<CartState> {
 
       if (index != -1) {
         final newQuantity =
-            (currentProducts[index].data?.quantity ?? 1) + change;
+            (currentProducts[index].data?.quantity ?? 1.0) + change;
         if (newQuantity > 0) {
           currentProducts[index].data?.quantity = newQuantity;
           emit(const CartSuccess([]));
@@ -179,7 +179,7 @@ class CartCubit extends Cubit<CartState> {
       double total = 0;
       for (var product in (state as CartSuccess).products) {
         double price = double.tryParse(product.data?.price ?? '0') ?? 0;
-        int quantity = product.data?.quantity ?? 1;
+        double quantity = product.data?.quantity ?? 1.0;
         total += price * quantity;
       }
       return total.toStringAsFixed(2);

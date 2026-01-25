@@ -631,8 +631,8 @@ class _CartScreenState extends State<CartScreen> {
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
           if (data['status'] == true && data['data'] != null) {
-            int currentStock = data['data']['amount'] ?? 0;
-            int requestedQty = cartItem.data!.quantity ?? 0;
+            num currentStock = data['data']['amount'] ?? 0;
+            double requestedQty = cartItem.data!.quantity ?? 0;
 
             if (currentStock < requestedQty) {
               String packagingInfo = cartItem.data!.isPackaging == 1
@@ -726,8 +726,8 @@ class _CartScreenState extends State<CartScreen> {
         if (response.statusCode == 200) {
           final data = jsonDecode(response.body);
           if (data['status'] == true && data['data'] != null) {
-            int currentStock = data['data']['amount'] ?? 0;
-            int requestedQty = cartItem.data!.quantity ?? 0;
+            num currentStock = data['data']['amount'] ?? 0;
+            double requestedQty = cartItem.data!.quantity ?? 0;
 
             if (currentStock < requestedQty) {
               return false;
@@ -1751,7 +1751,7 @@ class _CartScreenState extends State<CartScreen> {
 class CartItemTile extends StatelessWidget {
   final Data data;
   final VoidCallback onRemove;
-  final Function(int) onQuantityChange;
+  final Function(double) onQuantityChange;
   final BoxConstraints constraints;
 
   const CartItemTile({
@@ -1764,7 +1764,7 @@ class CartItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    int quantity = data.quantity ?? 1;
+    double quantity = data.quantity ?? 1;
     double itemPrice = (double.tryParse(data.price ?? '0') ?? 0.0) * quantity;
     // Use smaller of width/height for icon sizing to avoid huge icons on tablets if constraints are weird
     final responsiveUnit = constraints.maxWidth;
@@ -1877,7 +1877,7 @@ class CartItemTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       InkWell(
-                        onTap: () => onQuantityChange(-1),
+                        onTap: () => onQuantityChange(-0.25),
                         child: Icon(Icons.remove, size: responsiveUnit * 0.05),
                       ),
                       Padding(
@@ -1891,7 +1891,7 @@ class CartItemTile extends StatelessWidget {
                         ),
                       ),
                       InkWell(
-                        onTap: () => onQuantityChange(1),
+                        onTap: () => onQuantityChange(0.25),
                         child: Icon(Icons.add, size: responsiveUnit * 0.05),
                       ),
                     ],

@@ -445,9 +445,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                 ),
                                               ),
                                               Text(
-                                                quantityProvider
-                                                    .getQuantity(productId)
-                                                    .toString(),
+                                                "${quantityProvider.getQuantity(productId).toString()} ${AppLocalizations.of(context).translate("kg")}",
                                                 style: TextStyle(
                                                   fontSize: fontSize,
                                                   fontWeight: FontWeight.bold,
@@ -455,7 +453,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                               ),
                                               GestureDetector(
                                                 onTap: () {
-                                                  int currentQty =
+                                                  double currentQty =
                                                       quantityProvider
                                                           .getQuantity(
                                                               productId);

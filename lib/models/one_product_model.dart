@@ -70,7 +70,7 @@ class Data extends HiveObject {
   SubCategory? subCategory;
 
   @HiveField(9)
-  int? quantity;
+  double? quantity;
 
   @HiveField(10)
   int? id;
@@ -107,7 +107,7 @@ class Data extends HiveObject {
   factory Data.fromJson(Map<String, dynamic> json) {
     return Data(
       title: json['title'],
-      quantity: json['quantity'] ?? 1,
+      quantity: (json['quantity'] as num?)?.toDouble() ?? 1.0,
       id: json['id'],
       photo: json['photo'],
       price: json['price'],
@@ -140,6 +140,7 @@ class Data extends HiveObject {
     data['myDescription'] = myDescription;
     data['packaging'] = packaging; // Add packaging price to JSON
     data['isPackaging'] = isPackaging;
+    data['quantity'] = quantity; // Save quantity as double
     if (subCategory != null) {
       data['subCategory'] = subCategory!.toJson();
     }

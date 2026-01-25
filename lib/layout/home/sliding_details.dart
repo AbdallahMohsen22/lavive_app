@@ -21,7 +21,7 @@ class SlidingDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final quantityProvider = Provider.of<QuantityProvider>(context);
-    int quantity = quantityProvider.getQuantity(banner.id.toString());
+    double quantity = quantityProvider.getQuantity(banner.id.toString());
 
     return Scaffold(
       appBar: AppBar(
