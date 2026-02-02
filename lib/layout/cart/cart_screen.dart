@@ -167,8 +167,8 @@ class _CartScreenState extends State<CartScreen> {
       for (int i = 0; i < products.length; i++) {
         formData.fields.addAll([
           MapEntry('products[$i][id]', products[i].data!.id.toString()),
-          MapEntry(
-              'products[$i][amount]', products[i].data!.quantity.toString()),
+          MapEntry('products[$i][amount]',
+              products[i].data!.quantity?.toInt().toString() ?? "1"),
           MapEntry('products[$i][packaging]',
               products[i].data!.isPackaging?.toString() ?? '0'),
         ]);
@@ -207,6 +207,18 @@ class _CartScreenState extends State<CartScreen> {
           await prefs.remove('order_notes');
 
           return true;
+        } else if (data is Map && data['status'] == false) {
+          print('createOrder FAILED – ${data['message']}');
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(data['message'] ?? 'Order creation failed'),
+                backgroundColor: Colors.red,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+          return false;
         }
       }
     } on DioException catch (e) {
@@ -1195,7 +1207,14 @@ class _CartScreenState extends State<CartScreen> {
                                       ].map((time) {
                                         return DropdownMenuItem(
                                           value: time,
-                                          child: Text(time),
+                                          child: Text(
+                                              AppLocalizations.of(context)
+                                                  .translate(time),
+                                              textDirection:
+                                                  AppLocalizations.of(context)
+                                                          .isEnLocale
+                                                      ? TextDirection.ltr
+                                                      : TextDirection.rtl),
                                         );
                                       }).toList(),
                                       onChanged: (val) {
@@ -1877,13 +1896,13 @@ class CartItemTile extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       InkWell(
-                        onTap: () => onQuantityChange(-0.25),
+                        onTap: () => onQuantityChange(-1.0),
                         child: Icon(Icons.remove, size: responsiveUnit * 0.05),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 8.0),
                         child: Text(
-                          '$quantity',
+                          '${quantity.toInt()} ${AppLocalizations.of(context).isEnLocale ? (data.unit?.titleEn ?? data.unit?.title ?? "") : (data.unit?.titleAr ?? data.unit?.myTitle ?? "")}',
                           style: TextStyle(
                             fontSize: responsiveUnit * 0.04,
                             fontWeight: FontWeight.bold,
@@ -1891,7 +1910,7 @@ class CartItemTile extends StatelessWidget {
                         ),
                       ),
                       InkWell(
-                        onTap: () => onQuantityChange(0.25),
+                        onTap: () => onQuantityChange(1.0),
                         child: Icon(Icons.add, size: responsiveUnit * 0.05),
                       ),
                     ],

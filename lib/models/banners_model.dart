@@ -1,3 +1,5 @@
+import 'package:vegesea/models/one_product_model.dart';
+
 class BannersModel {
   bool? status;
   int? code;
@@ -42,19 +44,30 @@ class Data {
   String? updatedAt;
   String? myTitle;
   String? myDescription;
+  String? price;
+  int? rate;
+  int? isPackaging;
+  String? packaging;
+  Unit? unit;
 
-  Data(
-      {this.id,
-      this.titleEn,
-      this.titleAr,
-      this.descriptionEn,
-      this.descriptionAr,
-      this.link,
-      this.photo,
-      this.createdAt,
-      this.updatedAt,
-      this.myTitle,
-      this.myDescription});
+  Data({
+    this.id,
+    this.titleEn,
+    this.titleAr,
+    this.descriptionEn,
+    this.descriptionAr,
+    this.link,
+    this.photo,
+    this.createdAt,
+    this.updatedAt,
+    this.myTitle,
+    this.myDescription,
+    this.price,
+    this.rate,
+    this.isPackaging,
+    this.packaging,
+    this.unit,
+  });
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -68,6 +81,11 @@ class Data {
     updatedAt = json['updated_at'];
     myTitle = json['my_title'];
     myDescription = json['my_description'];
+    price = json['price']?.toString();
+    rate = json['rate'];
+    isPackaging = json['is_packaging'];
+    packaging = json['packaging']?.toString();
+    unit = json['unit'] != null ? Unit.fromJson(json['unit']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -83,6 +101,13 @@ class Data {
     data['updated_at'] = updatedAt;
     data['my_title'] = myTitle;
     data['my_description'] = myDescription;
+    data['price'] = price;
+    data['rate'] = rate;
+    data['is_packaging'] = isPackaging;
+    data['packaging'] = packaging;
+    if (unit != null) {
+      data['unit'] = unit!.toJson();
+    }
     return data;
   }
 }

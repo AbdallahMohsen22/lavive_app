@@ -7,6 +7,8 @@ class AppLocalizations {
 
   AppLocalizations(this.locale);
 
+  bool get isEnLocale => locale.languageCode == 'en';
+
   static AppLocalizations of(BuildContext context) {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }

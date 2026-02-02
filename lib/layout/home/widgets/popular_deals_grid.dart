@@ -229,7 +229,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                 ),
                               ),
                               Text(
-                                "${quantityProvider.getQuantity(productId).toString()} ${AppLocalizations.of(context).translate("kg")}",
+                                "${quantityProvider.getQuantity(productId).toInt()} ${AppLocalizations.of(context).translate("kg")}",
                                 style: TextStyle(
                                   fontSize: fontSize,
                                   fontWeight: FontWeight.bold,

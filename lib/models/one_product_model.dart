@@ -86,6 +86,10 @@ class Data extends HiveObject {
 
   @HiveField(14)
   int? isPackaging;
+
+  @HiveField(15)
+  Unit? unit;
+
   Data({
     this.title,
     this.id,
@@ -102,6 +106,7 @@ class Data extends HiveObject {
     this.myDescription,
     this.packaging, // Include packaging price
     this.isPackaging,
+    this.unit,
   });
 
   factory Data.fromJson(Map<String, dynamic> json) {
@@ -123,6 +128,7 @@ class Data extends HiveObject {
       subCategory: json['subCategory'] != null
           ? SubCategory.fromJson(json['subCategory'])
           : null,
+      unit: json['unit'] != null ? Unit.fromJson(json['unit']) : null,
     );
   }
 
@@ -143,6 +149,9 @@ class Data extends HiveObject {
     data['quantity'] = quantity; // Save quantity as double
     if (subCategory != null) {
       data['subCategory'] = subCategory!.toJson();
+    }
+    if (unit != null) {
+      data['unit'] = unit!.toJson();
     }
     return data;
   }
@@ -169,6 +178,46 @@ class SubCategory extends HiveObject {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = id;
     data['title'] = title;
+    return data;
+  }
+}
+
+@HiveType(typeId: 3)
+class Unit extends HiveObject {
+  @HiveField(0)
+  int? id;
+
+  @HiveField(1)
+  String? title;
+
+  @HiveField(2)
+  String? titleEn;
+
+  @HiveField(3)
+  String? titleAr;
+
+  @HiveField(4)
+  String? myTitle;
+
+  Unit({this.id, this.title, this.titleEn, this.titleAr, this.myTitle});
+
+  factory Unit.fromJson(Map<String, dynamic> json) {
+    return Unit(
+      id: json['id'],
+      title: json['title'],
+      titleEn: json['title_en'],
+      titleAr: json['title_ar'],
+      myTitle: json['my_title'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title'] = title;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['my_title'] = myTitle;
     return data;
   }
 }

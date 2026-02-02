@@ -75,13 +75,14 @@ class DataAdapter extends TypeAdapter<Data> {
       myDescription: fields[12] as String?,
       packaging: fields[13] as String?,
       isPackaging: fields[14] as int?,
+      unit: fields[15] as Unit?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Data obj) {
     writer
-      ..writeByte(15)
+      ..writeByte(16)
       ..writeByte(0)
       ..write(obj.title)
       ..writeByte(1)
@@ -111,7 +112,9 @@ class DataAdapter extends TypeAdapter<Data> {
       ..writeByte(13)
       ..write(obj.packaging)
       ..writeByte(14)
-      ..write(obj.isPackaging);
+      ..write(obj.isPackaging)
+      ..writeByte(15)
+      ..write(obj.unit);
   }
 
   @override
@@ -158,6 +161,52 @@ class SubCategoryAdapter extends TypeAdapter<SubCategory> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is SubCategoryAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class UnitAdapter extends TypeAdapter<Unit> {
+  @override
+  final int typeId = 3;
+
+  @override
+  Unit read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return Unit(
+      id: fields[0] as int?,
+      title: fields[1] as String?,
+      titleEn: fields[2] as String?,
+      titleAr: fields[3] as String?,
+      myTitle: fields[4] as String?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, Unit obj) {
+    writer
+      ..writeByte(5)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.title)
+      ..writeByte(2)
+      ..write(obj.titleEn)
+      ..writeByte(3)
+      ..write(obj.titleAr)
+      ..writeByte(4)
+      ..write(obj.myTitle);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is UnitAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
