@@ -209,5 +209,6 @@
   "12 PM - 3 PM": "12 PM - 3 PM",
   "3 PM - 6 PM": "3 PM - 6 PM",
   "6 PM - 9 PM": "6 PM - 9 PM",
-  "9 PM - 12 AM": "9 PM - 12 AM"
+  "9 PM - 12 AM": "9 PM - 12 AM",
+  "select_delivery_details": "Please select delivery date and time or choose Fast Delivery"
 }

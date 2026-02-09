@@ -27,7 +27,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final phoneController = TextEditingController();
-  final zipController = TextEditingController();
+  //final zipController = TextEditingController();
   final cityController = TextEditingController();
   final addressTitleController = TextEditingController();
   final addressController = TextEditingController();
@@ -38,7 +38,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
     nameController.dispose();
     emailController.dispose();
     phoneController.dispose();
-    zipController.dispose();
+    //zipController.dispose();
     cityController.dispose();
     addressTitleController.dispose();
     addressController.dispose();
@@ -175,20 +175,20 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                           return null; // Validation passed
                         },
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 20),
                       Row(
                         children: [
-                          Expanded(
-                            child: defaultFormField(
-                              label: AppLocalizations.of(context)
-                                  .translate("zip_code"),
-                              controller: zipController,
-                              fillColor: const Color(0xffE3EBF0),
-                              type: TextInputType.text,
-                              // validate: () {},
-                            ),
-                          ),
-                          const SizedBox(width: 10),
+                          // Expanded(
+                          //   child: defaultFormField(
+                          //     label: AppLocalizations.of(context)
+                          //         .translate("zip_code"),
+                          //     controller: zipController,
+                          //     fillColor: const Color(0xffE3EBF0),
+                          //     type: TextInputType.text,
+                          //     // validate: () {},
+                          //   ),
+                          // ),
+                          // const SizedBox(width: 10),
                           Expanded(
                             child: defaultFormField(
                               label: AppLocalizations.of(context)

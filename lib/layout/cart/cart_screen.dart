@@ -1690,8 +1690,26 @@ class _CartScreenState extends State<CartScreen> {
                                     flex: 7,
                                     child: defaultButton(
                                       function: () async {
-                                        // _showAddressSelectionBottomSheet(
-                                        //     context, true);
+                                        if (!isFastDelivery &&
+                                            (selectedDeliveryDate == null ||
+                                                selectedDeliveryTime == null)) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 25),
+                                              content: Text(
+                                                AppLocalizations.of(context)
+                                                    .translate(
+                                                        'select_delivery_details'),
+                                              ),
+                                              backgroundColor: Colors.red,
+                                              behavior:
+                                                  SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                          return;
+                                        }
+
                                         bool stockAvailable =
                                             await checkStockAvailability();
                                         if (stockAvailable) {

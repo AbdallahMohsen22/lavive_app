@@ -59,14 +59,14 @@ class Data {
   int? id;
   String? title;
   String? body;
-  Null type;
+  dynamic type;
   String? createdAt;
   String? updatedAt;
-  Null photo;
+  dynamic photo;
   int? productId;
   int? orderId;
   int? categoryId;
-  Null clientId;
+  dynamic clientId;
   Pivot? pivot;
 
   Data(

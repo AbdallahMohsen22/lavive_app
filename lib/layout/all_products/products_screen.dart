@@ -345,23 +345,25 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          GestureDetector(
-                                            onTap: () => quantityProvider
-                                                .decreaseQuantity(productID),
-                                            child: Container(
-                                              width:
-                                                  constraints.maxWidth * 0.08,
-                                              height:
-                                                  constraints.maxWidth * 0.08,
-                                              decoration: BoxDecoration(
-                                                borderRadius:
-                                                    BorderRadius.circular(20),
-                                                color: kMainColor,
+                                          Expanded(
+                                            child: GestureDetector(
+                                              onTap: () => quantityProvider
+                                                  .decreaseQuantity(productID),
+                                              child: Container(
+                                                width:
+                                                    constraints.maxWidth * 0.08,
+                                                height:
+                                                    constraints.maxWidth * 0.08,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  color: kMainColor,
+                                                ),
+                                                child: Icon(Icons.remove,
+                                                    size: constraints.maxWidth *
+                                                        0.04,
+                                                    color: Colors.white),
                                               ),
-                                              child: Icon(Icons.remove,
-                                                  size: constraints.maxWidth *
-                                                      0.04,
-                                                  color: Colors.white),
                                             ),
                                           ),
                                           Text(

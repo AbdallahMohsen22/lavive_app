@@ -1,3 +1,5 @@
+import 'package:vegesea/models/one_product_model.dart';
+
 class PopularDeals {
   bool? status;
   int? code;
@@ -60,6 +62,7 @@ class Data {
   int? ordersCount;
   String? myTitle;
   String? myDescription;
+  Unit? unit;
 
   Data(
       {this.id,
@@ -90,7 +93,8 @@ class Data {
       this.subCategoryId,
       this.ordersCount,
       this.myTitle,
-      this.myDescription});
+      this.myDescription,
+      this.unit});
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -122,6 +126,7 @@ class Data {
     ordersCount = json['orders_count'];
     myTitle = json['my_title'];
     myDescription = json['my_description'];
+    unit = json['unit'] != null ? Unit.fromJson(json['unit']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -155,6 +160,9 @@ class Data {
     data['orders_count'] = ordersCount;
     data['my_title'] = myTitle;
     data['my_description'] = myDescription;
+    if (unit != null) {
+      data['unit'] = unit!.toJson();
+    }
     return data;
   }
 }

@@ -28,7 +28,6 @@ class _NotiItemState extends State<NotiItem> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
     return BlocBuilder<NotisCubit, NotisState>(
       builder: (context, state) {
         if (state is GetNotisLoading) {
@@ -36,39 +35,39 @@ class _NotiItemState extends State<NotiItem> {
             itemCount: 10,
             itemBuilder: (context, index) {
               return Padding(
-                padding: EdgeInsets.all(screenWidth * 0.025),
+                padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Shimmer.fromColors(
                   baseColor: Colors.grey.shade300,
                   highlightColor: Colors.grey.shade100,
                   child: Row(
                     children: [
                       Container(
-                        height: screenWidth * 0.26,
-                        width: screenWidth * 0.26,
+                        height: screenWidth * 0.2,
+                        width: screenWidth * 0.2,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(12),
                           color: Colors.grey.shade300,
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.025),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              height: screenHeight * 0.02,
-                              width: screenWidth * 0.4,
+                              height: 16,
+                              width: double.infinity,
                               color: Colors.grey.shade300,
                             ),
-                            SizedBox(height: screenHeight * 0.01),
+                            const SizedBox(height: 8),
                             Container(
-                              height: screenHeight * 0.02,
-                              width: screenWidth * 0.2,
+                              height: 14,
+                              width: screenWidth * 0.5,
                               color: Colors.grey.shade300,
                             ),
-                            SizedBox(height: screenHeight * 0.01),
+                            const SizedBox(height: 8),
                             Container(
-                              height: screenHeight * 0.02,
+                              height: 12,
                               width: screenWidth * 0.3,
                               color: Colors.grey.shade300,
                             ),
@@ -112,37 +111,77 @@ class _NotiItemState extends State<NotiItem> {
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withValues(alpha: 0.1),
+                        spreadRadius: 1,
+                        blurRadius: 5,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
+                  margin: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
-                      CachedNetworkImage(
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
-                          imageUrl: allNotis[index].photo.toString()),
-                      const SizedBox(
-                        width: 32,
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            allNotis[index].title!,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 18),
+                      if (allNotis[index].photo != null &&
+                          allNotis[index].photo.toString().isNotEmpty &&
+                          allNotis[index].photo.toString() != 'null')
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 16),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CachedNetworkImage(
+                              height: screenWidth * 0.2,
+                              width: screenWidth * 0.2,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => Shimmer.fromColors(
+                                baseColor: Colors.grey.shade300,
+                                highlightColor: Colors.grey.shade100,
+                                child: Container(
+                                  color: Colors.white,
+                                ),
+                              ),
+                              errorWidget: (context, url, error) =>
+                                  const Icon(Icons.error),
+                              imageUrl: allNotis[index].photo.toString(),
+                            ),
                           ),
-                          Text(
-                            allNotis[index].body!,
-                            style: const TextStyle(
+                        ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              allNotis[index].title ?? '',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 16),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              allNotis[index].body ?? '',
+                              style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              allNotis[index].createdAt ?? '',
+                              style: const TextStyle(
                                 color: Colors.grey,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            allNotis[index].createdAt!,
-                          ),
-                        ],
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       )
                     ],
                   ),

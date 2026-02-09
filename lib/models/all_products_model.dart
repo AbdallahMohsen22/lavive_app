@@ -1,3 +1,5 @@
+import 'package:vegesea/models/one_product_model.dart';
+
 class AllProductsModel {
   int? time;
   DeliveryPrice? deliveryPrice;
@@ -96,6 +98,7 @@ class Data {
   String? myTitle;
   String? myDescription;
   String? packaging;
+  Unit? unit;
 
   Data({
     this.id,
@@ -127,6 +130,7 @@ class Data {
     this.myTitle,
     this.myDescription,
     this.packaging,
+    this.unit,
   });
 
   Data.fromJson(Map<String, dynamic> json) {
@@ -159,6 +163,7 @@ class Data {
     myTitle = json['my_title'];
     myDescription = json['my_description'];
     packaging = json['packaging'];
+    unit = json['unit'] != null ? Unit.fromJson(json['unit']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -192,6 +197,9 @@ class Data {
     data['my_title'] = myTitle;
     data['my_description'] = myDescription;
     data['packaging'] = packaging;
+    if (unit != null) {
+      data['unit'] = unit!.toJson();
+    }
     return data;
   }
 }

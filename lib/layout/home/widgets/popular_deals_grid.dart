@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shimmer/shimmer.dart';
@@ -52,7 +53,7 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
         : screenSize.width < 1200
             ? 3
             : 4;
-    final childAspectRatio = screenSize.width < 600 ? 0.75 : 0.85;
+    final childAspectRatio = screenSize.width < 600 ? 0.65 : 0.85;
     final iconSize = screenSize.width * 0.04;
     final fontSize = screenSize.width * 0.035;
     final containerPadding = screenSize.width * 0.02;
@@ -166,9 +167,9 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                               ),
                             ],
                           ),
-                          const Expanded(child: SizedBox()),
+                          //const Expanded(child: SizedBox()),
                           Expanded(
-                            flex: 5,
+                            flex: 50,
                             child: CachedNetworkImage(
                               imageUrl: deals.photo ?? '',
                               placeholder: (context, url) => Shimmer.fromColors(
@@ -228,8 +229,16 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                   ),
                                 ),
                               ),
+                              AppLocalizations.of(context).locale.languageCode == "ar" ?
                               Text(
-                                "${quantityProvider.getQuantity(productId).toInt()} ${AppLocalizations.of(context).translate("kg")}",
+                                "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleAr ?? 'كج'}",
+                                style: TextStyle(
+                                  fontSize: fontSize,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ) :
+                              Text(
+                                "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleEn ?? 'Kg'}",
                                 style: TextStyle(
                                   fontSize: fontSize,
                                   fontWeight: FontWeight.bold,

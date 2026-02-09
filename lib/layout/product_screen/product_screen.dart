@@ -277,7 +277,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             SizedBox(height: size.height * 0.02),
                             Text(
                               AppLocalizations.of(context)
-                                  .translate("pricePerKilo"),
+                                  .translate("price"),
                               style: TextStyle(fontSize: size.width * 0.04),
                             ),
                             Row(

@@ -76,7 +76,7 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
 
             return Scaffold(
               body: SizedBox(
-                height: height * 0.1,
+                height: height * 0.25,
                 // width: width * 0.5,
                 child: ListView.builder(
                   itemCount: subCategories.length,
@@ -92,6 +92,8 @@ class _SubCategoriesListState extends State<SubCategoriesList> {
                             ));
                       },
                       child: Container(
+                        width: maxWidth * 0.3,
+
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           //color: caterogyItem[index].color,
