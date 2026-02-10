@@ -21,6 +21,7 @@ import 'package:vegesea/shared/shared/components/components.dart';
 
 import '../../cubits/wallet_cubit/wallet_cubit.dart';
 import '../../cubits/wallet_cubit/wallet_state.dart';
+import '../../services/login_controller.dart';
 import '../../shared/shared/constants.dart';
 
 class SettingsAndProfileScreen extends StatefulWidget {
@@ -369,6 +370,8 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
                   onTap: () async {
                     try {
                       await logoutService();
+                      await LoginController()
+                          .logout(); // Clear social login session
                       SharedPreferences prefs =
                           await SharedPreferences.getInstance();
                       await prefs.remove('token');

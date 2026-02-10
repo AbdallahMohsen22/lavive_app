@@ -9,7 +9,10 @@ import '../models/user_model.dart';
 
 class LoginController with ChangeNotifier {
   // object
-  final _googleSignIn = GoogleSignIn();
+  final _googleSignIn = GoogleSignIn(
+    serverClientId:
+        '649819481598-fktllb8b0cgnp1p6npgq33r5ak61413s.apps.googleusercontent.com',
+  );
   GoogleSignInAccount? googleSignInAccount;
   UserDetails? userDetails;
 
@@ -22,6 +25,8 @@ class LoginController with ChangeNotifier {
           displayName: googleSignInAccount!.displayName,
           email: googleSignInAccount!.email,
           photoURL: googleSignInAccount!.photoUrl,
+          uid: googleSignInAccount!.id,
+          provider: 'google',
         );
         log("Google Sign-In Success: ${userDetails!.displayName}");
 
@@ -30,6 +35,8 @@ class LoginController with ChangeNotifier {
           name: userDetails!.displayName,
           email: userDetails!.email,
           image: userDetails!.photoURL,
+          provider: 'google',
+          uid: userDetails!.uid,
         );
 
         notifyListeners();
@@ -52,13 +59,15 @@ class LoginController with ChangeNotifier {
       // check the status of our login
       if (result.status == LoginStatus.success) {
         final requestData = await FacebookAuth.i.getUserData(
-          fields: "email, name, picture",
+          fields: "email, name, picture, id",
         );
 
         userDetails = UserDetails(
           displayName: requestData["name"],
           email: requestData["email"],
           photoURL: requestData["picture"]["data"]["url"] ?? " ",
+          uid: requestData["id"],
+          provider: 'facebook',
         );
         log("Facebook Sign-In Success: ${userDetails!.displayName}");
 
@@ -67,6 +76,8 @@ class LoginController with ChangeNotifier {
           name: userDetails!.displayName,
           email: userDetails!.email,
           image: userDetails!.photoURL,
+          provider: 'facebook',
+          uid: userDetails!.uid,
         );
 
         notifyListeners();

@@ -1,5 +1,5 @@
 class UserModel {
-  String? name, email, deviceToken, password, phone;
+  String? name, email, deviceToken, password, phone, provider, uid;
   dynamic image;
 
   UserModel(
@@ -8,7 +8,9 @@ class UserModel {
       this.password,
       this.email,
       this.phone,
-      this.deviceToken});
+      this.deviceToken,
+      this.provider,
+      this.uid});
 
   Map<String, dynamic> toJson() {
     return {
@@ -17,7 +19,9 @@ class UserModel {
       "password": password,
       "email": email,
       "phone": phone,
-      "device_token": deviceToken
+      "device_token": deviceToken,
+      "provider": provider,
+      "uid": uid
     };
   }
 }

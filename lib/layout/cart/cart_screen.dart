@@ -754,6 +754,49 @@ class _CartScreenState extends State<CartScreen> {
     return true;
   }
 
+  List<String> _getAvailableTimeSlots() {
+    final allSlots = [
+      '6 AM - 9 AM',
+      '9 AM - 12 PM',
+      '12 PM - 3 PM',
+      '3 PM - 6 PM',
+      '6 PM - 9 PM',
+      '9 PM - 12 AM',
+    ];
+
+    if (selectedDeliveryDate != 'today') {
+      return allSlots;
+    }
+
+    final now = DateTime.now();
+    final currentTotalMinutes = now.hour * 60 + now.minute;
+
+    return allSlots.where((slot) {
+      int endHour;
+      if (slot == '6 AM - 9 AM') {
+        endHour = 9;
+      } else if (slot == '9 AM - 12 PM') {
+        endHour = 12;
+      } else if (slot == '12 PM - 3 PM') {
+        endHour = 15;
+      } else if (slot == '3 PM - 6 PM') {
+        endHour = 18;
+      } else if (slot == '6 PM - 9 PM') {
+        endHour = 21;
+      } else if (slot == '9 PM - 12 AM') {
+        endHour = 24;
+      } else {
+        return false;
+      }
+
+      // Slot end time in minutes from start of day
+      final endTotalMinutes = endHour * 60;
+
+      // Show only if more than 1 hour (60 minutes) remains until the slot ends
+      return (endTotalMinutes - currentTotalMinutes) > 60;
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
@@ -1179,6 +1222,14 @@ class _CartScreenState extends State<CartScreen> {
                                       onChanged: (val) {
                                         setState(() {
                                           selectedDeliveryDate = val;
+                                          // Reset time if it's no longer valid for the selected date
+                                          if (selectedDeliveryTime != null) {
+                                            if (!_getAvailableTimeSlots()
+                                                .contains(
+                                                    selectedDeliveryTime)) {
+                                              selectedDeliveryTime = null;
+                                            }
+                                          }
                                         });
                                       },
                                     ),
@@ -1197,14 +1248,8 @@ class _CartScreenState extends State<CartScreen> {
                                         filled: true,
                                         fillColor: Colors.white,
                                       ),
-                                      items: [
-                                        '6 AM - 9 AM',
-                                        '9 AM - 12 PM',
-                                        '12 PM - 3 PM',
-                                        '3 PM - 6 PM',
-                                        '6 PM - 9 PM',
-                                        '9 PM - 12 AM',
-                                      ].map((time) {
+                                      items:
+                                          _getAvailableTimeSlots().map((time) {
                                         return DropdownMenuItem(
                                           value: time,
                                           child: Text(
@@ -1696,7 +1741,10 @@ class _CartScreenState extends State<CartScreen> {
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(
                                             SnackBar(
-                                              padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 25),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 15,
+                                                      vertical: 25),
                                               content: Text(
                                                 AppLocalizations.of(context)
                                                     .translate(
