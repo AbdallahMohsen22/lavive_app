@@ -84,7 +84,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
             : screenSize.width < 1200
                 ? 3
                 : 4;
-        final childAspectRatio = screenSize.width < 600 ? 0.75 : 0.85;
+        final childAspectRatio = screenSize.width < 600 ? 0.65 : 0.85;
         //final iconSizeProduct = screenSize.width * 0.04;
         final fontSize = screenSize.width * 0.035;
         final containerPadding = screenSize.width * 0.02;
@@ -389,7 +389,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                "\$ ${product.price?.toString() ?? 'No Price'}",
+                                                "L.E ${product.price?.toString() ?? 'No Price'}",
                                                 style: TextStyle(
                                                   color: Colors.amber,
                                                   fontSize: fontSize * 1.1,
@@ -399,7 +399,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                 children: [
                                                   Text(
                                                     product.rate?.toString() ??
-                                                        "No Rate",
+                                                        "5",
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: TextStyle(
@@ -444,8 +444,16 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                   ),
                                                 ),
                                               ),
+                                              AppLocalizations.of(context).locale.languageCode == "ar" ?
                                               Text(
-                                                "${quantityProvider.getQuantity(productId).toString()} ${AppLocalizations.of(context).translate("kg")}",
+                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? 'كج'}",
+                                                style: TextStyle(
+                                                  fontSize: fontSize,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ) :
+                                              Text(
+                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? 'Kg'}",
                                                 style: TextStyle(
                                                   fontSize: fontSize,
                                                   fontWeight: FontWeight.bold,
@@ -512,7 +520,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                       screenSize.width * 0.01),
                                               Text(
                                                 (product.amount ?? 0) > 0
-                                                    ? '${AppLocalizations.of(context).translate("In Stock")}: ${product.amount}'
+                                                    ? AppLocalizations.of(context).translate("In Stock")
                                                     : AppLocalizations.of(
                                                             context)
                                                         .translate(

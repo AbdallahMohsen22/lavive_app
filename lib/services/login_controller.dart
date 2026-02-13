@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/models/user_details.dart';
 
 import '../models/user_model.dart';
@@ -30,6 +31,10 @@ class LoginController with ChangeNotifier {
         );
         log("Google Sign-In Success: ${userDetails!.displayName}");
 
+        // Fetch device_token from SharedPreferences
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? deviceToken = prefs.getString("device_token");
+
         // Create a UserModel object with the user details
         UserModel user = UserModel(
           name: userDetails!.displayName,
@@ -37,6 +42,7 @@ class LoginController with ChangeNotifier {
           image: userDetails!.photoURL,
           provider: 'google',
           uid: userDetails!.uid,
+          deviceToken: deviceToken,
         );
 
         notifyListeners();
@@ -71,6 +77,10 @@ class LoginController with ChangeNotifier {
         );
         log("Facebook Sign-In Success: ${userDetails!.displayName}");
 
+        // Fetch device_token from SharedPreferences
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? deviceToken = prefs.getString("device_token");
+
         // Create a UserModel object with the user details
         UserModel user = UserModel(
           name: userDetails!.displayName,
@@ -78,6 +88,7 @@ class LoginController with ChangeNotifier {
           image: userDetails!.photoURL,
           provider: 'facebook',
           uid: userDetails!.uid,
+          deviceToken: deviceToken,
         );
 
         notifyListeners();

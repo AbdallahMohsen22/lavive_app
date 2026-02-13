@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vegesea/cubits/auth_cubit/auth_cubit.dart';
 import 'package:vegesea/models/user_model.dart';
 import 'package:vegesea/models/virefy_phone_model.dart';
@@ -323,11 +324,16 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                   return; // Stop further execution
                                 }
 
+                                SharedPreferences prefs =
+                                    await SharedPreferences.getInstance();
+                                String? deviceToken =
+                                    prefs.getString("device_token");
                                 UserModel user = UserModel(
                                   name: nameController.text,
                                   phone: phoneController.text,
                                   password: passwordController.text,
                                   email: emailController.text,
+                                  deviceToken: deviceToken,
                                 );
 
                                 VeriryPhoneModel phoneModel = VeriryPhoneModel(

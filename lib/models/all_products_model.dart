@@ -3,6 +3,7 @@ import 'package:vegesea/models/one_product_model.dart';
 class AllProductsModel {
   int? time;
   DeliveryPrice? deliveryPrice;
+  List<City>? cities;
   List<Data>? data;
   bool? status;
   int? code;
@@ -11,6 +12,7 @@ class AllProductsModel {
   AllProductsModel({
     this.time,
     this.deliveryPrice,
+    this.cities,
     this.data,
     this.status,
     this.code,
@@ -22,6 +24,12 @@ class AllProductsModel {
     deliveryPrice = json['delivery_price'] != null
         ? DeliveryPrice.fromJson(json['delivery_price'])
         : null;
+    if (json['cities'] != null) {
+      cities = <City>[];
+      json['cities'].forEach((v) {
+        cities!.add(City.fromJson(v));
+      });
+    }
     status = json['status'];
     code = json['code'];
     msg = json['msg'];
@@ -39,12 +47,40 @@ class AllProductsModel {
     if (deliveryPrice != null) {
       data['delivery_price'] = deliveryPrice!.toJson();
     }
+    if (cities != null) {
+      data['cities'] = cities!.map((v) => v.toJson()).toList();
+    }
     data['status'] = status;
     data['code'] = code;
     data['msg'] = msg;
     if (this.data != null) {
       data['data'] = this.data!.map((v) => v.toJson()).toList();
     }
+    return data;
+  }
+}
+
+class City {
+  int? id;
+  String? titleEn;
+  String? titleAr;
+  int? isActive;
+
+  City({this.id, this.titleEn, this.titleAr, this.isActive});
+
+  City.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
+    isActive = json['is_active'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['is_active'] = isActive;
     return data;
   }
 }

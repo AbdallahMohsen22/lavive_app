@@ -137,6 +137,7 @@ class Products {
   String? deletedAt;
 
   SubCategory? subCategory;
+  Unit? unit;
 
   Products({
     this.id,
@@ -165,6 +166,7 @@ class Products {
     this.updatedAt,
     this.deletedAt,
     this.subCategory,
+    this.unit,
   });
 
   Products.fromJson(Map<String, dynamic> json) {
@@ -196,6 +198,7 @@ class Products {
     subCategory = json['sub_category'] != null
         ? SubCategory.fromJson(json['sub_category'])
         : null;
+    unit = json['unit'] != null ? Unit.fromJson(json['unit']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -228,6 +231,37 @@ class Products {
     if (subCategory != null) {
       data['sub_category'] = subCategory!.toJson();
     }
+    if (unit != null) {
+      data['unit'] = unit!.toJson();
+    }
+    return data;
+  }
+}
+
+class Unit {
+  int? id;
+  String? title;
+  String? titleEn;
+  String? titleAr;
+  String? myTitle;
+
+  Unit({this.id, this.title, this.titleEn, this.titleAr, this.myTitle});
+
+  Unit.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    title = json['title'];
+    titleEn = json['title_en'];
+    titleAr = json['title_ar'];
+    myTitle = json['my_title'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['title'] = title;
+    data['title_en'] = titleEn;
+    data['title_ar'] = titleAr;
+    data['my_title'] = myTitle;
     return data;
   }
 }

@@ -6,7 +6,9 @@ import 'package:vegesea/cubits/profile_cubit/profile_cubit.dart';
 import 'package:vegesea/models/address_model.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
 
+import 'package:vegesea/cubits/all_products_cubit/all_products_cubit.dart';
 import '../../shared/shared/app_localization.dart';
+import '../../models/all_products_model.dart';
 
 class ShippingAddressScreen extends StatefulWidget {
   const ShippingAddressScreen({super.key});
@@ -20,6 +22,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
   void initState() {
     super.initState();
     BlocProvider.of<ProfileCubit>(context).getProfile();
+    BlocProvider.of<AllProductsCubit>(context).getAllProducts();
   }
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
@@ -176,35 +179,78 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                         },
                       ),
                       const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          // Expanded(
-                          //   child: defaultFormField(
-                          //     label: AppLocalizations.of(context)
-                          //         .translate("zip_code"),
-                          //     controller: zipController,
-                          //     fillColor: const Color(0xffE3EBF0),
-                          //     type: TextInputType.text,
-                          //     // validate: () {},
-                          //   ),
-                          // ),
-                          // const SizedBox(width: 10),
-                          Expanded(
-                            child: defaultFormField(
-                              label: AppLocalizations.of(context)
-                                  .translate("city"),
-                              controller: cityController,
-                              fillColor: const Color(0xffE3EBF0),
-                              type: TextInputType.text,
-                              validate: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter your city';
-                                }
-                                return null; // Validation passed
-                              },
-                            ),
-                          ),
-                        ],
+                      BlocBuilder<AllProductsCubit, AllProductsState>(
+                        builder: (context, state) {
+                          List<City> cities = [];
+                          bool isLoading = false;
+                          if (state is AllProductsLoading) {
+                            isLoading = true;
+                          } else if (state is AllProductsSuccess) {
+                            cities = state.allProductsModel.cities ?? [];
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context).translate("city"),
+                                style: const TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.w500),
+                              ),
+                              const SizedBox(height: 5),
+                              isLoading
+                                  ? const LinearProgressIndicator()
+                                  : DropdownButtonFormField<String>(
+                                      value: cityController.text.isNotEmpty &&
+                                              cities.any((city) =>
+                                                  (AppLocalizations.of(context)
+                                                              .locale
+                                                              .languageCode ==
+                                                          'ar'
+                                                      ? city.titleAr
+                                                      : city.titleEn) ==
+                                                  cityController.text)
+                                          ? cityController.text
+                                          : null,
+                                      hint: Text(AppLocalizations.of(context)
+                                          .translate("choose_city")),
+                                      items: cities.map((city) {
+                                        String cityName =
+                                            AppLocalizations.of(context)
+                                                        .locale
+                                                        .languageCode ==
+                                                    'ar'
+                                                ? city.titleAr!
+                                                : city.titleEn!;
+                                        return DropdownMenuItem<String>(
+                                          value: cityName,
+                                          child: Text(cityName),
+                                        );
+                                      }).toList(),
+                                      onChanged: (value) {
+                                        setState(() {
+                                          cityController.text = value ?? "";
+                                        });
+                                      },
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Please select your city';
+                                        }
+                                        return null;
+                                      },
+                                      decoration: InputDecoration(
+                                        filled: true,
+                                        fillColor: const Color(0xffE3EBF0),
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                      ),
+                                    ),
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(height: 10),
                       buildDropdownField(

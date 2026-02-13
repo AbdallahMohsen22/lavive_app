@@ -299,7 +299,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           double totalPrice = unitPrice * quantity;
                           return Padding(
                             padding:
-                                EdgeInsets.all(constraints.maxWidth * 0.025),
+                                EdgeInsets.all(constraints.maxWidth * 0.03),
                             child: Row(
                               children: [
                                 Column(
@@ -317,7 +317,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                           decoration: BoxDecoration(
                                             border: Border.all(
                                                 color: Colors.grey.shade200),
-                                            color: Colors.white,
+                                            //color: Colors.white,
                                           ),
                                           child: Align(
                                               alignment: Alignment.topLeft,
@@ -335,7 +335,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                       width: constraints.maxWidth * 0.26,
                                       padding: EdgeInsets.symmetric(
                                           horizontal:
-                                              constraints.maxWidth * 0.025),
+                                              constraints.maxWidth * 0.01),
                                       decoration: const BoxDecoration(
                                         borderRadius: BorderRadius.only(
                                             bottomLeft: Radius.circular(16),
@@ -345,33 +345,37 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Expanded(
-                                            child: GestureDetector(
-                                              onTap: () => quantityProvider
-                                                  .decreaseQuantity(productID),
-                                              child: Container(
-                                                width:
-                                                    constraints.maxWidth * 0.08,
-                                                height:
-                                                    constraints.maxWidth * 0.08,
-                                                decoration: BoxDecoration(
-                                                  borderRadius:
-                                                      BorderRadius.circular(20),
-                                                  color: kMainColor,
-                                                ),
-                                                child: Icon(Icons.remove,
-                                                    size: constraints.maxWidth *
-                                                        0.04,
-                                                    color: Colors.white),
+                                          GestureDetector(
+                                            onTap: () => quantityProvider
+                                                .decreaseQuantity(productID),
+                                            child: Container(
+                                              width:
+                                                  constraints.maxWidth * 0.08,
+                                              height:
+                                                  constraints.maxWidth * 0.08,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                                color: kMainColor,
                                               ),
+                                              child: Icon(Icons.remove,
+                                                  size: constraints.maxWidth *
+                                                      0.04,
+                                                  color: Colors.white),
                                             ),
                                           ),
-                                          Text(
-                                            '$quantity',
-                                            style: TextStyle(
-                                                fontSize:
-                                                    constraints.maxWidth * 0.04,
-                                                fontWeight: FontWeight.bold),
+                                          Expanded(
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text(
+                                                "${quantity.toInt()} ${AppLocalizations.of(context).locale.languageCode == "ar" ? "كج" : "Kg"}",
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: fontSize,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
                                           ),
                                           GestureDetector(
                                               // onTap: () => quantityProvider
@@ -443,107 +447,107 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                               constraints.maxHeight * 0.005),
                                       Row(
                                         children: [
-                                          Text(
-                                            "\$ $totalPrice",
-                                            style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                fontSize:
-                                                    constraints.maxWidth * 0.04,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(
-                                              width:
-                                                  constraints.maxWidth * 0.02),
-                                          Text(
-                                            "\$ 8.0",
-                                            style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                decoration:
-                                                    TextDecoration.lineThrough,
-                                                color: const Color(0xFFBFC9DA),
-                                                fontSize:
-                                                    constraints.maxWidth * 0.04,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Icon(Icons.label,
-                                              color: const Color(0xFFC29C1D),
-                                              size:
-                                                  constraints.maxWidth * 0.06),
-                                          SizedBox(
-                                              width:
-                                                  constraints.maxWidth * 0.02),
-                                          Expanded(
+                                          Flexible(
                                             child: Text(
-                                              'Disc. 10%Off',
+                                              "L.E $totalPrice",
                                               overflow: TextOverflow.ellipsis,
-                                              style: GoogleFonts.lato(
+                                              style: GoogleFonts.poppins(
                                                 textStyle: TextStyle(
-                                                  color:
-                                                      const Color(0xFFC29C1D),
                                                   fontSize:
                                                       constraints.maxWidth *
-                                                          0.035,
+                                                          0.04,
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
                                             ),
                                           ),
+                                          SizedBox(
+                                              width:
+                                                  constraints.maxWidth * 0.05),
                                           Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
                                             children: [
-                                              Icon(
-                                                (productsList.products![index]
-                                                                .amount ??
-                                                            0) >
-                                                        0
-                                                    ? Icons.check_circle
-                                                    : Icons.cancel,
-                                                size: fontSize * 0.9,
-                                                color: (productsList
-                                                                .products![
-                                                                    index]
-                                                                .amount ??
-                                                            0) >
-                                                        0
-                                                    ? Colors.green
-                                                    : Colors.red,
-                                              ),
-                                              SizedBox(
-                                                  width:
-                                                      screenSize.width * 0.01),
                                               Text(
-                                                (productsList.products![index]
-                                                                .amount ??
-                                                            0) >
-                                                        0
-                                                    ? '${AppLocalizations.of(context).translate("In Stock")}: ${productsList.products![index].amount}'
-                                                    : AppLocalizations.of(
-                                                            context)
-                                                        .translate(
-                                                            "Out of Stock"),
+                                                "5",
+                                                overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
-                                                  fontSize: fontSize * 0.9,
-                                                  color: (productsList
-                                                                  .products![
-                                                                      index]
-                                                                  .amount ??
-                                                              0) >
-                                                          0
-                                                      ? Colors.green
-                                                      : Colors.red,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
+                                                    fontSize: fontSize),
+                                              ),
+                                              Icon(
+                                                Icons.star,
+                                                color: Colors.amber,
+                                                size: iconSize,
                                               ),
                                             ],
+                                          ),
+                                          // Text(
+                                          //   "L.E 8.0",
+                                          //   style: GoogleFonts.poppins(
+                                          //     textStyle: TextStyle(
+                                          //       decoration:
+                                          //       TextDecoration.lineThrough,
+                                          //       color: const Color(0xFFBFC9DA),
+                                          //       fontSize:
+                                          //       constraints.maxWidth * 0.04,
+                                          //       fontWeight: FontWeight.bold,
+                                          //     ),
+                                          //   ),
+                                          // ),
+                                        ],
+                                      ),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          // Icon(Icons.label,
+                                          //     color: const Color(0xFFC29C1D),
+                                          //     size:
+                                          //     constraints.maxWidth * 0.06),
+                                          // SizedBox(
+                                          //     width:
+                                          //     constraints.maxWidth * 0.02),
+                                          // Expanded(
+                                          //   child: Text(
+                                          //     'Disc. 10%Off',
+                                          //     overflow: TextOverflow.ellipsis,
+                                          //     style: GoogleFonts.lato(
+                                          //       textStyle: TextStyle(
+                                          //         color:
+                                          //         const Color(0xFFC29C1D),
+                                          //         fontSize:
+                                          //         constraints.maxWidth *
+                                          //             0.035,
+                                          //         fontWeight: FontWeight.bold,
+                                          //       ),
+                                          //     ),
+                                          //   ),
+                                          // ),
+                                          Flexible(
+                                            child: Row(
+                                              children: [
+                                                Icon(
+                                                  Icons.check_circle,
+                                                  size: fontSize * 0.9,
+                                                  color: Colors.green,
+                                                ),
+                                                SizedBox(
+                                                    width: screenSize.width *
+                                                        0.01),
+                                                Flexible(
+                                                  child: Text(
+                                                    AppLocalizations.of(context)
+                                                        .translate("In Stock"),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      fontSize: fontSize * 0.9,
+                                                      color: Colors.green,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                           GestureDetector(
                                             onTap: () => addToCart(
