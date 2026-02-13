@@ -229,21 +229,24 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                   ),
                                 ),
                               ),
-                              AppLocalizations.of(context).locale.languageCode == "ar" ?
-                              Text(
-                                "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleAr ?? 'كج'}",
-                                style: TextStyle(
-                                  fontSize: fontSize,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ) :
-                              Text(
-                                "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleEn ?? 'Kg'}",
-                                style: TextStyle(
-                                  fontSize: fontSize,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                              AppLocalizations.of(context)
+                                          .locale
+                                          .languageCode ==
+                                      "ar"
+                                  ? Text(
+                                      "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleAr ?? 'كج'}",
+                                      style: TextStyle(
+                                        fontSize: fontSize,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    )
+                                  : Text(
+                                      "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleEn ?? 'Kg'}",
+                                      style: TextStyle(
+                                        fontSize: fontSize,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                               GestureDetector(
                                 onTap: () {
                                   double currentQty =
@@ -365,11 +368,14 @@ Widget buildAddToCartButton(BuildContext context, dynamic deals) {
     status: true,
     data: Data(
       id: deals.id,
-      title: deals.myTitle,
+      title: deals.titleEn,
+      myTitle: deals.myTitle,
       photo: deals.photo,
       price: deals.price,
       quantity: quantity,
       amount: availableStock,
+      isPackaging: deals.isPackaging ?? 0,
+      packaging: deals.packaging,
     ),
   );
 

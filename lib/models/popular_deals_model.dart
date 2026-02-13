@@ -62,6 +62,7 @@ class Data {
   int? ordersCount;
   String? myTitle;
   String? myDescription;
+  String? packaging;
   Unit? unit;
 
   Data(
@@ -94,6 +95,7 @@ class Data {
       this.ordersCount,
       this.myTitle,
       this.myDescription,
+      this.packaging,
       this.unit});
 
   Data.fromJson(Map<String, dynamic> json) {
@@ -126,6 +128,7 @@ class Data {
     ordersCount = json['orders_count'];
     myTitle = json['my_title'];
     myDescription = json['my_description'];
+    packaging = json['packaging'];
     unit = json['unit'] != null ? Unit.fromJson(json['unit']) : null;
   }
 
@@ -160,6 +163,7 @@ class Data {
     data['orders_count'] = ordersCount;
     data['my_title'] = myTitle;
     data['my_description'] = myDescription;
+    data['packaging'] = packaging;
     if (unit != null) {
       data['unit'] = unit!.toJson();
     }

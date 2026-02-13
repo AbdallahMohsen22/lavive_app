@@ -17,6 +17,7 @@ Future<SubProductsModel> fecthSubProducts(String subNumber) async {
 
   if (response.statusCode == 200) {
     final jsonResponse = jsonDecode(response.body);
+    print(jsonResponse);
     return SubProductsModel.fromJson(jsonResponse);
   } else {
     throw Exception("Failed to load products");

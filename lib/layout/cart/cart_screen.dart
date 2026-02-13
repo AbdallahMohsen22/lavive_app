@@ -1037,6 +1037,10 @@ class _CartScreenState extends State<CartScreen> {
                                                                     .isPackaging ??
                                                                 0,
                                                             quantity: 1,
+                                                            amount:
+                                                                product.amount,
+                                                            packaging: product
+                                                                .packaging,
                                                           );
                                                           final productModel =
                                                               ProductModel(

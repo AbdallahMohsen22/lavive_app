@@ -135,6 +135,7 @@ class Products {
   String? createdAt;
   String? updatedAt;
   String? deletedAt;
+  String? packaging;
 
   SubCategory? subCategory;
   Unit? unit;
@@ -165,6 +166,7 @@ class Products {
     this.createdAt,
     this.updatedAt,
     this.deletedAt,
+    this.packaging,
     this.subCategory,
     this.unit,
   });
@@ -195,6 +197,7 @@ class Products {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     deletedAt = json['deleted_at'];
+    packaging = json['packaging'];
     subCategory = json['sub_category'] != null
         ? SubCategory.fromJson(json['sub_category'])
         : null;
@@ -228,6 +231,7 @@ class Products {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['deleted_at'] = deletedAt;
+    data['packaging'] = packaging;
     if (subCategory != null) {
       data['sub_category'] = subCategory!.toJson();
     }

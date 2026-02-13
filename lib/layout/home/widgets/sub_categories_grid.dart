@@ -446,14 +446,14 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                               ),
                                               AppLocalizations.of(context).locale.languageCode == "ar" ?
                                               Text(
-                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? 'كج'}",
+                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? ''}",
                                                 style: TextStyle(
                                                   fontSize: fontSize,
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ) :
                                               Text(
-                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? 'Kg'}",
+                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? ''}",
                                                 style: TextStyle(
                                                   fontSize: fontSize,
                                                   fontWeight: FontWeight.bold,

@@ -33,26 +33,31 @@ class CartCubit extends Cubit<CartState> {
 
   void addProduct(ProductModel product) {
     if (state is CartSuccess) {
-      final currentProducts = (state as CartSuccess).products;
+      final currentProducts =
+          List<ProductModel>.from((state as CartSuccess).products);
 
       // Find existing product with SAME id AND SAME packaging type
+      final productIsPackaging = product.data?.isPackaging ?? 0;
       final existingProductIndex = currentProducts.indexWhere((p) =>
           p.data?.id == product.data?.id &&
-          p.data?.isPackaging == product.data?.isPackaging);
+          (p.data?.isPackaging ?? 0) == productIsPackaging);
 
       if (existingProductIndex != -1) {
-        // Update quantity of existing item
-        final updatedProducts = List<ProductModel>.from(currentProducts);
-        double newQuantity =
-            (updatedProducts[existingProductIndex].data?.quantity ?? 0) +
-                (product.data?.quantity ?? 1.0);
-        updatedProducts[existingProductIndex].data?.quantity = newQuantity;
-        emit(CartSuccess(updatedProducts));
+        // Product exists, update quantity
+        final existingProduct = currentProducts[existingProductIndex];
+
+        // We create a new Data object if we want to be safe, but let's just update the field
+        // as the Cubit state is being replaced anyway.
+        double oldQuantity = existingProduct.data?.quantity ?? 0.0;
+        double addedQuantity = product.data?.quantity ?? 1.0;
+        existingProduct.data?.quantity = oldQuantity + addedQuantity;
+
+        emit(const CartSuccess([])); // Force rebuild in some cases
+        emit(CartSuccess(currentProducts));
       } else {
         // Add as new item
-        final updatedProducts = List<ProductModel>.from(currentProducts)
-          ..add(product);
-        emit(CartSuccess(updatedProducts));
+        currentProducts.add(product);
+        emit(CartSuccess(currentProducts));
       }
     } else {
       emit(CartSuccess([product]));
