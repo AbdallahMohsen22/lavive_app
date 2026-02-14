@@ -12,6 +12,7 @@ import 'package:vegesea/layout/product_screen/product_screen.dart';
 import 'package:vegesea/models/one_product_model.dart';
 import 'package:vegesea/shared/shared/app_localization.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
+import '../../../../shared/shared/helper/responsive_helper.dart';
 
 import '../../../shared/shared/helper/quantity_provider.dart';
 
@@ -48,15 +49,22 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
+    final isTablet = Responsive.isTablet(context);
     final crossAxisCount = screenSize.width < 600
         ? 2
-        : screenSize.width < 1200
+        : screenSize.width < 900
             ? 3
-            : 4;
-    final childAspectRatio = screenSize.width < 600 ? 0.65 : 0.85;
-    final iconSize = screenSize.width * 0.04;
-    final fontSize = screenSize.width * 0.035;
-    final containerPadding = screenSize.width * 0.02;
+            : screenSize.width < 1200
+                ? 4
+                : 5;
+    
+    // Decrease aspect ratio on tablets to give more vertical space
+    final childAspectRatio = isTablet ? 0.72 : 0.65;
+    
+    final iconSize = isTablet ? 20.0 : screenSize.width * 0.04;
+    final fontSize = isTablet ? 14.0 : screenSize.width * 0.035;
+    final containerPadding = isTablet ? 10.0 : screenSize.width * 0.02;
+    final buttonSize = isTablet ? 35.0 : screenSize.width * 0.08;
 
     return BlocBuilder<GetPopularDealsCubit, GetPopularDealsState>(
       builder: (context, state) {
@@ -182,13 +190,15 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                             ),
                           ),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                "${deals.price?.toString() ?? 'No Price'} L.E",
-                                style: TextStyle(
-                                  color: Colors.amber,
-                                  fontSize: fontSize * 1.1,
+                              Expanded(
+                                child: Text(
+                                  "${deals.price?.toString() ?? 'No Price'} L.E",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.amber,
+                                    fontSize: fontSize * 1.1,
+                                  ),
                                 ),
                               ),
                               Row(
@@ -216,8 +226,8 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                   quantityProvider.decreaseQuantity(productId);
                                 },
                                 child: Container(
-                                  width: screenSize.width * 0.08,
-                                  height: screenSize.width * 0.08,
+                                  width: buttonSize,
+                                  height: buttonSize,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     color: kMainColor,
@@ -229,24 +239,29 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                   ),
                                 ),
                               ),
-                              AppLocalizations.of(context)
-                                          .locale
-                                          .languageCode ==
-                                      "ar"
-                                  ? Text(
-                                      "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleAr ?? 'كج'}",
-                                      style: TextStyle(
-                                        fontSize: fontSize,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    )
-                                  : Text(
-                                      "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleEn ?? 'Kg'}",
-                                      style: TextStyle(
-                                        fontSize: fontSize,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: AppLocalizations.of(context)
+                                              .locale
+                                              .languageCode ==
+                                          "ar"
+                                      ? Text(
+                                          "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleAr ?? 'كج'}",
+                                          style: TextStyle(
+                                            fontSize: fontSize,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        )
+                                      : Text(
+                                          "${quantityProvider.getQuantity(productId).toInt()} ${deals.unit?.titleEn ?? 'Kg'}",
+                                          style: TextStyle(
+                                            fontSize: fontSize,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                ),
+                              ),
                               GestureDetector(
                                 onTap: () {
                                   double currentQty =
@@ -265,8 +280,8 @@ class _PopularDealsGridState extends State<PopularDealsGrid> {
                                   }
                                 },
                                 child: Container(
-                                  width: screenSize.width * 0.08,
-                                  height: screenSize.width * 0.08,
+                                  width: buttonSize,
+                                  height: buttonSize,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(20),
                                     color: kMainColor,
@@ -358,6 +373,7 @@ class CustomButton extends StatelessWidget {
 
 Widget buildAddToCartButton(BuildContext context, dynamic deals) {
   final screenSize = MediaQuery.of(context).size;
+  final isTablet = Responsive.isTablet(context);
   final quantityProvider = Provider.of<QuantityProvider>(context);
   String productId = deals.id.toString();
   double quantity = quantityProvider.getQuantity(productId);
@@ -446,16 +462,21 @@ Widget buildAddToCartButton(BuildContext context, dynamic deals) {
           Icon(
             Icons.shopping_cart,
             color: Colors.white,
-            size: screenSize.width * 0.06,
+            size: isTablet ? 24 : screenSize.width * 0.06,
           ),
-          Text(
-            isOutOfStock
-                ? AppLocalizations.of(context).translate("Out of Stock")
-                : AppLocalizations.of(context).translate("add to cart"),
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: screenSize.width * 0.035,
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                isOutOfStock
+                    ? AppLocalizations.of(context).translate("Out of Stock")
+                    : AppLocalizations.of(context).translate("add to cart"),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: isTablet ? 14 : screenSize.width * 0.035,
+                ),
+              ),
             ),
           ),
         ],

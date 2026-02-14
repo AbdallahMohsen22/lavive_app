@@ -12,6 +12,7 @@ import 'cart/cart_screen.dart';
 import 'favourite/favourite_screen.dart';
 import 'home/home.dart';
 import 'orders/orders_screen.dart';
+import '../shared/shared/helper/responsive_helper.dart';
 
 class RootView extends StatefulWidget {
   const RootView({super.key});
@@ -92,50 +93,61 @@ class _RootViewState extends State<RootView> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       extendBody: true,
-      body: PageView(
-        controller: _pageController,
-        physics: const NeverScrollableScrollPhysics(),
-        children: screens,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: isTablet ? 800 : double.infinity,
+          ),
+          child: PageView(
+            controller: _pageController,
+            onPageChanged: (index) {
+              setState(() {
+                currentScreen = index;
+              });
+            },
+            physics: const NeverScrollableScrollPhysics(),
+            children: screens,
+          ),
+        ),
       ),
       bottomNavigationBar: CurvedNavigationBar(
         animationCurve: Curves.easeOut,
-        color: kMainColor, // Background color of the navigation bar
-        buttonBackgroundColor: kMainColor, // Color of the selected button
-        backgroundColor: Colors.transparent, // Transparent background
-        index: currentScreen, // Current selected index
-        height: 75, // Height of the navigation bar
+        color: kMainColor,
+        buttonBackgroundColor: kMainColor,
+        backgroundColor: Colors.transparent,
+        index: currentScreen,
+        height: 75,
         items: List.generate(_icons.length, (index) {
-          return Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: Center(
-              child: Column(
-                mainAxisSize:
-                    MainAxisSize.max, // Minimize the space taken by the Column
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _icons[index],
-                  SizedBox(height: 4.h), // Space between icon and label
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _icons[index],
+                if (!isTablet) ...[
                   Text(
-                    _labels[index], // Label
+                    _labels[index],
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 10.sp,
+                      fontSize: isTablet ? 11.sp : 9.sp,
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
           );
         }),
         onTap: (index) {
           setState(() {
-            currentScreen = index; // Update the current screen index
+            currentScreen = index;
           });
-          _pageController.jumpToPage(index); // Navigate to the selected page
+          _pageController.jumpToPage(index);
           log('Current selected index: $index');
         },
       ),

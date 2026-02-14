@@ -14,6 +14,7 @@ import 'package:vegesea/layout/Auth/login.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
 
 import '../../shared/shared/app_localization.dart';
+import '../../shared/shared/helper/responsive_helper.dart';
 import '../../shared/shared/helper/quantity_provider.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -57,30 +58,28 @@ class _ProductsScreenState extends State<ProductsScreen> {
       final screenHeight = screenSize.height;
       final screenWidth = screenSize.width;
 
+      final isTablet = Responsive.isTablet(context);
       final crossAxisCountProducts = screenSize.width < 600
           ? 2
-          : screenSize.width < 1200
+          : screenSize.width < 900
               ? 3
-              : 4;
-      final childAspectRatio = screenSize.width < 600 ? 0.75 : 0.85;
-      //final iconSizeProduct = screenSize.width * 0.04;
-      final fontSize = screenSize.width * 0.035;
-      final containerPadding = screenSize.width * 0.02;
+              : screenSize.width < 1200
+                  ? 4
+                  : 5;
+      final childAspectRatio = isTablet ? 0.6 : 0.75;
+      final fontSize = isTablet ? 14.0 : screenSize.width * 0.035;
+      final containerPadding = isTablet ? 8.0 : screenSize.width * 0.02;
+      final buttonSize = isTablet ? 30.0 : screenSize.width * 0.08;
 
       final double maxWidth = constraints.maxWidth;
       final double maxHeight = constraints.maxHeight;
 
       // Calculate responsive values
       final double gridPadding = maxWidth * 0.04;
-      final double iconSize = maxWidth * 0.08;
-      final double titleFontSize = maxWidth * 0.06;
-      final double subtitleFontSize = maxWidth * 0.045;
-      final int crossAxisCount = maxWidth < 600
-          ? 2
-          : maxWidth < 900
-              ? 3
-              : 4;
-      final double imageHeight = maxHeight * 0.15;
+      final double iconSize = isTablet ? 20.0 : maxWidth * 0.08;
+      final double titleFontSize = isTablet ? 24.0 : maxWidth * 0.06;
+      final double subtitleFontSize = isTablet ? 16.0 : maxWidth * 0.045;
+      final double imageHeight = isTablet ? 150 : maxHeight * 0.15;
       return BlocBuilder<GetSubProductsCubit, GetSubProductsState>(
         builder: (context, state) {
           if (state is GetSubProductsLoading) {
@@ -113,7 +112,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     SizedBox(height: maxHeight * 0.02),
                     // Shimmer for Sub Categories Section
                     SizedBox(
-                      height: maxHeight * 0.2,
+                      height: isTablet ? maxHeight * 0.25 : maxHeight * 0.2,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: 4,
@@ -267,13 +266,16 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
             return Scaffold(
               floatingActionButton: const MovableFloatingButton(),
-              body: Padding(
-                padding: EdgeInsets.symmetric(horizontal: gridPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: maxHeight * 0.05),
-                    IconButton(
+              body: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isTablet ? 800 : double.infinity),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: gridPadding),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: isTablet ? 40 : maxHeight * 0.05),
+                        IconButton(
                         onPressed: () {
                           Navigator.pop(context);
                         },
@@ -281,282 +283,277 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           Icons.arrow_back_ios,
                           size: constraints.maxWidth * 0.08,
                         )),
+                    SizedBox(
+                      height: isTablet ? maxHeight * 0.25 : maxHeight * 0.2,
+                      child: SubCategoriesList(subNumber: widget.catID),
+                    ),
                     Expanded(
-                        child: SubCategoriesList(
-                            subNumber: widget.catID)), //logic تتشال
-                    Expanded(
-                      flex: 5,
-                      child: ListView.builder(
-                        itemCount: productsList.products!.length,
-                        itemBuilder: (context, index) {
-                          String productID =
-                              productsList.products![index].id.toString();
-                          _loadFavoriteStatus(productID);
-                          double unitPrice = double.parse(
-                              productsList.products![index].price!);
-                          double quantity =
-                              quantityProvider.getQuantity(productID);
-                          double totalPrice = unitPrice * quantity;
-                          return Card(
-                            color: Colors.transparent,
-                            elevation: 0,
-                            margin: EdgeInsets.symmetric(
-                              horizontal: constraints.maxWidth * 0.02,
-                              vertical: constraints.maxWidth * 0.015,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Padding(
-                              padding:
-                                  EdgeInsets.all(constraints.maxWidth * 0.025),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Product Image & Quantity Control
-                                  Column(
-                                    children: [
-                                      GestureDetector(
-                                        onTap: () {
-                                          navigateTo(
-                                              context,
-                                              ProductScreen(
-                                                  productID: productID));
-                                        },
-                                        child: ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                          child: Container(
-                                            height: constraints.maxWidth * 0.28,
-                                            width: constraints.maxWidth * 0.28,
-                                            decoration: BoxDecoration(
-                                              //color: Colors.grey.shade50,
-                                              border: Border.all(
-                                                  color: Colors.grey.shade100),
-                                            ),
-                                            child: CachedNetworkImage(
-                                              imageUrl: productsList
-                                                      .products![index].photo ??
-                                                  '',
-                                              fit: BoxFit.cover,
-                                              placeholder: (context, url) =>
-                                                  const Center(
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                              strokeWidth: 2)),
-                                              errorWidget:
-                                                  (context, url, error) =>
-                                                      const Icon(
-                                                          Icons.error_outline),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      // Quantity Selector
-                                      Container(
-                                        width: constraints.maxWidth * 0.28,
-                                        height: constraints.maxWidth * 0.09,
-                                        decoration: BoxDecoration(
-                                          //color: Colors.grey.shade100,
-                                          borderRadius:
-                                              BorderRadius.circular(20),
-                                        ),
-                                        child: Row(
+                        flex: 5,
+                        child: ListView.builder(
+                          itemCount: productsList.products!.length,
+                          itemBuilder: (context, index) {
+                            String productID =
+                                productsList.products![index].id.toString();
+                            _loadFavoriteStatus(productID);
+                            double unitPrice = double.parse(
+                                productsList.products![index].price!);
+                            double quantity =
+                                quantityProvider.getQuantity(productID);
+                            double totalPrice = unitPrice * quantity;
+                            
+                            // Adjust constraints for Tablet items
+                            final double itemWidth = isTablet ? 480 : constraints.maxWidth;
+                            
+                            return Center(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: isTablet ? 800 : double.infinity),
+                                child: Card(
+                                  color: Colors.transparent,
+                                  elevation: 0,
+                                  margin: EdgeInsets.symmetric(
+                                    horizontal: isTablet ? 16 : constraints.maxWidth * 0.02,
+                                    vertical: isTablet ? 8 : constraints.maxWidth * 0.015,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Padding(
+                                    padding:
+                                        EdgeInsets.all(isTablet ? 12 : constraints.maxWidth * 0.025),
+                                    child: Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Product Image & Quantity Control
+                                        Column(
                                           children: [
-                                            GestureDetector(
-                                              onTap: () => quantityProvider
-                                                  .decreaseQuantity(productID),
-                                              child: Container(
-                                                width:
-                                                    constraints.maxWidth * 0.06,
-                                                height:
-                                                    constraints.maxWidth * 0.06,
-                                                decoration: const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: kMainColor,
-                                                ),
-                                                child: const Icon(Icons.remove,
-                                                    size: 16,
-                                                    color: Colors.white),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Center(
-                                                child: FittedBox(
-                                                  fit: BoxFit.scaleDown,
-                                                  child: Text(
-                                                    "${quantity.toInt()} ${AppLocalizations.of(context).isEnLocale ? (productsList.products![index].unit?.titleEn ?? "") : (productsList.products![index].unit?.titleAr ?? "")}",
-                                                    style: GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      fontSize: fontSize,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
                                             GestureDetector(
                                               onTap: () {
-                                                double currentQty =
-                                                    quantityProvider
-                                                        .getQuantity(productID);
-                                                int availableStock =
-                                                    productsList
-                                                            .products?[index]
-                                                            .amount ??
-                                                        0;
-                                                if (currentQty <
-                                                    availableStock) {
-                                                  quantityProvider
-                                                      .increaseQuantity(
-                                                          productID);
-                                                } else {
-                                                  showSnackBarMessage(
+                                                navigateTo(
                                                     context,
-                                                    '${AppLocalizations.of(context).translate("Maximum available")}: $availableStock',
-                                                    Colors.red,
-                                                    Icons.cancel,
-                                                  );
-                                                }
+                                                    ProductScreen(
+                                                        productID: productID));
                                               },
-                                              child: Container(
-                                                width:
-                                                    constraints.maxWidth * 0.06,
-                                                height:
-                                                    constraints.maxWidth * 0.06,
-                                                decoration: const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: kMainColor,
-                                                ),
-                                                child: const Icon(Icons.add,
-                                                    size: 16,
-                                                    color: Colors.white),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(width: 12),
-                                  // Product Details
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          productsList
-                                                  .products![index].myTitle ??
-                                              'No title',
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.poppins(
-                                            fontSize:
-                                                constraints.maxWidth * 0.042,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black87,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              "LE ${totalPrice.toStringAsFixed(2)}",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: constraints.maxWidth *
-                                                    0.045,
-                                                fontWeight: FontWeight.w700,
-                                                color: kMainColor,
-                                              ),
-                                            ),
-                                            Row(
-                                              children: [
-                                                const Icon(Icons.star,
-                                                    color: Colors.amber,
-                                                    size: 16),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  "5.0",
-                                                  style: GoogleFonts.poppins(
-                                                      fontSize: fontSize,
-                                                      color: Colors.grey),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 12),
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                const Icon(Icons.check_circle,
-                                                    size: 14,
-                                                    color: Colors.green),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  AppLocalizations.of(context)
-                                                      .translate("In Stock"),
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: fontSize * 0.9,
-                                                    color: Colors.green,
-                                                    fontWeight: FontWeight.w600,
+                                              child: ClipRRect(
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                                child: Container(
+                                                  height: isTablet ? 120 : constraints.maxWidth * 0.28,
+                                                  width: isTablet ? 120 : constraints.maxWidth * 0.28,
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(
+                                                        color: Colors.grey.shade100),
+                                                  ),
+                                                  child: CachedNetworkImage(
+                                                    imageUrl: productsList
+                                                            .products![index].photo ??
+                                                        '',
+                                                    fit: BoxFit.cover,
+                                                    placeholder: (context, url) =>
+                                                        const Center(
+                                                            child:
+                                                                CircularProgressIndicator(
+                                                                    strokeWidth: 2)),
+                                                    errorWidget:
+                                                        (context, url, error) =>
+                                                            const Icon(
+                                                                Icons.error_outline),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            GestureDetector(
-                                              onTap: () => addToCart(
-                                                context,
-                                                productsList.products![index],
-                                                quantity,
                                               ),
-                                              child: Container(
-                                                padding:
-                                                    const EdgeInsets.all(10),
-                                                decoration: BoxDecoration(
-                                                  color: kMainColor,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: kMainColor
-                                                          .withOpacity(0.3),
-                                                      blurRadius: 8,
-                                                      offset:
-                                                          const Offset(0, 4),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            // Quantity Selector
+                                            Container(
+                                              width: isTablet ? 120 : constraints.maxWidth * 0.28,
+                                              height: isTablet ? 40 : constraints.maxWidth * 0.09,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () => quantityProvider
+                                                        .decreaseQuantity(productID),
+                                                    child: Container(
+                                                      width: isTablet ? 30 : constraints.maxWidth * 0.06,
+                                                      height: isTablet ? 30 : constraints.maxWidth * 0.06,
+                                                      decoration: const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: kMainColor,
+                                                      ),
+                                                      child: const Icon(Icons.remove,
+                                                          size: 16,
+                                                          color: Colors.white),
                                                     ),
-                                                  ],
-                                                ),
-                                                child: const Icon(
-                                                  Icons.shopping_cart_outlined,
-                                                  color: Colors.white,
-                                                  size: 20,
-                                                ),
+                                                  ),
+                                                  Expanded(
+                                                    child: Center(
+                                                      child: FittedBox(
+                                                        fit: BoxFit.scaleDown,
+                                                        child: Text(
+                                                          "${quantity.toInt()} ${AppLocalizations.of(context).isEnLocale ? (productsList.products![index].unit?.titleEn ?? "") : (productsList.products![index].unit?.titleAr ?? "")}",
+                                                          style: GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            fontSize: fontSize,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      double currentQty =
+                                                          quantityProvider
+                                                              .getQuantity(productID);
+                                                      int availableStock =
+                                                          productsList
+                                                                  .products?[index]
+                                                                  .amount ??
+                                                              0;
+                                                      if (currentQty <
+                                                          availableStock) {
+                                                        quantityProvider
+                                                            .increaseQuantity(
+                                                                productID);
+                                                      } else {
+                                                        showSnackBarMessage(
+                                                          context,
+                                                          '${AppLocalizations.of(context).translate("Maximum available")}: $availableStock',
+                                                          Colors.red,
+                                                          Icons.cancel,
+                                                        );
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      width: isTablet ? 30 : constraints.maxWidth * 0.06,
+                                                      height: isTablet ? 30 : constraints.maxWidth * 0.06,
+                                                      decoration: const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: kMainColor,
+                                                      ),
+                                                      child: const Icon(Icons.add,
+                                                          size: 16,
+                                                          color: Colors.white),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ],
+                                        ),
+                                        const SizedBox(width: 12),
+                                        // Product Details
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                productsList
+                                                        .products![index].myTitle ??
+                                                    'No title',
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: isTablet ? 18 : constraints.maxWidth * 0.042,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black87,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    "LE ${totalPrice.toStringAsFixed(2)}",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: isTablet ? 20 : constraints.maxWidth * 0.045,
+                                                      fontWeight: FontWeight.w700,
+                                                      color: kMainColor,
+                                                    ),
+                                                  ),
+                                                  Row(
+                                                    children: [
+                                                      const Icon(Icons.star,
+                                                          color: Colors.amber,
+                                                          size: 16),
+                                                      const SizedBox(width: 4),
+                                                      Text(
+                                                        "5.0",
+                                                        style: GoogleFonts.poppins(
+                                                            fontSize: fontSize,
+                                                            color: Colors.grey),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 12),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      const Icon(Icons.check_circle,
+                                                          size: 14,
+                                                          color: Colors.green),
+                                                      const SizedBox(width: 4),
+                                                      Text(
+                                                        AppLocalizations.of(context)
+                                                            .translate("In Stock"),
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: fontSize * 0.9,
+                                                          color: Colors.green,
+                                                          fontWeight: FontWeight.w600,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  GestureDetector(
+                                                    onTap: () => addToCart(
+                                                      context,
+                                                      productsList.products![index],
+                                                      quantity,
+                                                    ),
+                                                    child: Container(
+                                                      padding:
+                                                          const EdgeInsets.all(10),
+                                                      decoration: BoxDecoration(
+                                                        color: kMainColor,
+                                                        borderRadius:
+                                                            BorderRadius.circular(10),
+                                                      ),
+                                                      child: const Icon(
+                                                        Icons.shopping_cart_outlined,
+                                                        color: Colors.white,
+                                                        size: 20,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            );
+            ),
+          );
           } else if (state is GetSubProductsFaluire) {
             return Center(
               child: Column(

@@ -15,6 +15,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:vegesea/shared/shared/constants.dart';
 
 import '../../../shared/shared/app_localization.dart';
+import '../../../shared/shared/helper/responsive_helper.dart';
 import '../../../shared/shared/helper/quantity_provider.dart';
 import '../../product_screen/product_screen.dart';
 
@@ -76,27 +77,28 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenSize = MediaQuery.of(context).size;
-        final screenHeight = screenSize.height;
-        final screenWidth = screenSize.width;
-
+        final isTablet = Responsive.isTablet(context);
         final crossAxisCountProducts = screenSize.width < 600
             ? 2
-            : screenSize.width < 1200
+            : screenSize.width < 900
                 ? 3
-                : 4;
-        final childAspectRatio = screenSize.width < 600 ? 0.65 : 0.85;
-        //final iconSizeProduct = screenSize.width * 0.04;
-        final fontSize = screenSize.width * 0.035;
-        final containerPadding = screenSize.width * 0.02;
+                : screenSize.width < 1200
+                    ? 4
+                    : 5;
+        
+        final childAspectRatio = isTablet ? 0.6 : 0.65;
+        final fontSize = isTablet ? 14.0 : screenSize.width * 0.035;
+        final containerPadding = isTablet ? 8.0 : screenSize.width * 0.02;
+        final buttonSize = isTablet ? 30.0 : screenSize.width * 0.08;
 
         final double maxWidth = constraints.maxWidth;
         final double maxHeight = constraints.maxHeight;
 
         // Calculate responsive values
         final double gridPadding = maxWidth * 0.04;
-        final double iconSize = maxWidth * 0.08;
-        final double titleFontSize = maxWidth * 0.06;
-        final double subtitleFontSize = maxWidth * 0.045;
+        final double iconSize = isTablet ? 20.0 : maxWidth * 0.08;
+        final double titleFontSize = isTablet ? 24.0 : maxWidth * 0.06;
+        final double subtitleFontSize = isTablet ? 16.0 : maxWidth * 0.045;
         final int crossAxisCount = maxWidth < 600
             ? 2
             : maxWidth < 900
@@ -134,9 +136,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                         ],
                       ),
                       SizedBox(height: maxHeight * 0.02),
-                      // Shimmer for Sub Categories Section
                       SizedBox(
-                        height: maxHeight * 0.2,
+                        height: isTablet ? maxHeight * 0.25 : maxHeight * 0.2,
                         child: ListView.builder(
                           scrollDirection: Axis.horizontal,
                           itemCount: 4,
@@ -150,7 +151,6 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                         ),
                       ),
                       SizedBox(height: maxHeight * 0.02),
-                      // Shimmer for Products Section
                       Expanded(
                         child: GridView.builder(
                           itemCount: 6,
@@ -158,8 +158,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                               SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: crossAxisCountProducts,
                             childAspectRatio: childAspectRatio,
-                            crossAxisSpacing: screenSize.width * 0.02,
-                            mainAxisSpacing: screenSize.width * 0.02,
+                            crossAxisSpacing: screenSize.width * 0.01,
+                            mainAxisSpacing: screenSize.width * 0.01,
                           ),
                           itemBuilder: (context, index) {
                             return Container(
@@ -192,12 +192,15 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
               return Scaffold(
                 floatingActionButton: const MovableFloatingButton(),
-                body: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: gridPadding),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      SizedBox(height: maxHeight * 0.05),
+                body: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: isTablet ? 800 : double.infinity),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: gridPadding),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          SizedBox(height: isTablet ? 40 : maxHeight * 0.05),
 
                       Row(
                         children: [
@@ -227,7 +230,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
 
                       /// Sub Categories Section
                       SizedBox(
-                        height: maxHeight * 0.2,
+                        height: isTablet ? maxHeight * 0.25 : maxHeight * 0.2,
                         child: ListView.builder(
                           scrollDirection: Axis.horizontal,
                           physics: const BouncingScrollPhysics(),
@@ -385,14 +388,15 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                             ),
                                           ),
                                           Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                "L.E ${product.price?.toString() ?? 'No Price'}",
-                                                style: TextStyle(
-                                                  color: Colors.amber,
-                                                  fontSize: fontSize * 1.1,
+                                              Expanded(
+                                                child: Text(
+                                                  "L.E ${product.price?.toString() ?? 'No Price'}",
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: Colors.amber,
+                                                    fontSize: fontSize * 1.1,
+                                                  ),
                                                 ),
                                               ),
                                               Row(
@@ -427,10 +431,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                           productId);
                                                 },
                                                 child: Container(
-                                                  width:
-                                                      screenSize.width * 0.08,
-                                                  height:
-                                                      screenSize.width * 0.08,
+                                                  width: buttonSize,
+                                                  height: buttonSize,
                                                   decoration: BoxDecoration(
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -444,19 +446,24 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                   ),
                                                 ),
                                               ),
-                                              AppLocalizations.of(context).locale.languageCode == "ar" ?
-                                              Text(
-                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? ''}",
-                                                style: TextStyle(
-                                                  fontSize: fontSize,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ) :
-                                              Text(
-                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? ''}",
-                                                style: TextStyle(
-                                                  fontSize: fontSize,
-                                                  fontWeight: FontWeight.bold,
+                                              Flexible(
+                                                child: FittedBox(
+                                                  fit: BoxFit.scaleDown,
+                                                  child: AppLocalizations.of(context).locale.languageCode == "ar" ?
+                                                  Text(
+                                                    "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? ''}",
+                                                    style: TextStyle(
+                                                      fontSize: fontSize,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ) :
+                                                  Text(
+                                                    "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? ''}",
+                                                    style: TextStyle(
+                                                      fontSize: fontSize,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                               GestureDetector(
@@ -483,10 +490,8 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                   }
                                                 },
                                                 child: Container(
-                                                  width:
-                                                      screenSize.width * 0.08,
-                                                  height:
-                                                      screenSize.width * 0.08,
+                                                  width: buttonSize,
+                                                  height: buttonSize,
                                                   decoration: BoxDecoration(
                                                     borderRadius:
                                                         BorderRadius.circular(
@@ -552,7 +557,9 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                     ],
                   ),
                 ),
-              );
+              ),
+            ),
+          );
             } else if (state is GetSubCategoriesFaluire) {
               return Center(
                 child: Column(

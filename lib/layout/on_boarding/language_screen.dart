@@ -8,6 +8,7 @@ import 'package:vegesea/layout/on_boarding/on_boarding.dart';
 import '../../cubits/lang_cubit/lang_cubit.dart';
 import '../../shared/shared/app_localization.dart';
 import '../../shared/shared/components/components.dart';
+import '../../shared/shared/helper/responsive_helper.dart';
 
 class LanguageScreen extends StatefulWidget {
   const LanguageScreen({super.key});
@@ -28,78 +29,83 @@ class _LanguageScreenState extends State<LanguageScreen> {
         title: Text(AppLocalizations.of(context).translate("language")),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: double.infinity,
-                height: screenHeight * 0.4,
-                child: Image.asset(
-                  "assets/images/logo_icon.png",
-                  fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Icon(
-                      Icons.image_not_supported,
-                      size: screenWidth * 0.3,
-                      color: Colors.grey,
-                    );
-                  },
-                ),
-              ),
-              SizedBox(height: screenHeight * 0.19),
-              defaultButton(
-                height: screenHeight * 0.059,
-                width: screenWidth * 0.5,
-                function: () async {
-                  String langCode = "en";
-                  SharedPreferences prefs =
-                      await SharedPreferences.getInstance();
-                  prefs.setString("langCode", langCode);
-                  context.read<LangCubit>().changeLanguage(langCode);
-                  navigateAndFinish(context, const OnBoarding());
-                },
-                text: "English",
-                isUpperCase: true,
-              ),
-              SizedBox(height: screenHeight * 0.015),
-              SizedBox(
-                width: screenWidth * 0.5,
-                height: screenHeight * 0.055,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: kMainColor),
-                    borderRadius: BorderRadius.circular(
-                        CupertinoContextMenu.kOpenBorderRadius),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Responsive.isTablet(context) ? 600 : double.infinity),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    height: Responsive.isTablet(context) ? 300 : screenHeight * 0.4,
+                    child: Image.asset(
+                      "assets/images/logo_icon.png",
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(
+                          Icons.image_not_supported,
+                          size: Responsive.isTablet(context) ? 100 : screenWidth * 0.3,
+                          color: Colors.grey,
+                        );
+                      },
+                    ),
                   ),
-                  child: TextButton(
-                    onPressed: () async {
-                      String langCode = "ar";
+                  SizedBox(height: Responsive.isTablet(context) ? 50 : screenHeight * 0.19),
+                  defaultButton(
+                    height: Responsive.isTablet(context) ? 60 : screenHeight * 0.059,
+                    width: Responsive.isTablet(context) ? 300 : screenWidth * 0.5,
+                    function: () async {
+                      String langCode = "en";
                       SharedPreferences prefs =
                           await SharedPreferences.getInstance();
                       prefs.setString("langCode", langCode);
                       context.read<LangCubit>().changeLanguage(langCode);
                       navigateAndFinish(context, const OnBoarding());
                     },
-                    child: FittedBox(
-                      fit: BoxFit.fill,
-                      child: Text(
-                        "عربي",
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            color: kMainColor,
-                            fontSize: screenWidth * 0.04,
-                            fontWeight: FontWeight.w900,
+                    text: "English",
+                    isUpperCase: true,
+                  ),
+                  SizedBox(height: screenHeight * 0.015),
+                  SizedBox(
+                    width: Responsive.isTablet(context) ? 300 : screenWidth * 0.5,
+                    height: Responsive.isTablet(context) ? 60 : screenHeight * 0.055,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: kMainColor),
+                        borderRadius: BorderRadius.circular(
+                            CupertinoContextMenu.kOpenBorderRadius),
+                      ),
+                      child: TextButton(
+                        onPressed: () async {
+                          String langCode = "ar";
+                          SharedPreferences prefs =
+                              await SharedPreferences.getInstance();
+                          prefs.setString("langCode", langCode);
+                          context.read<LangCubit>().changeLanguage(langCode);
+                          navigateAndFinish(context, const OnBoarding());
+                        },
+                        child: FittedBox(
+                          fit: BoxFit.fill,
+                          child: Text(
+                            "عربي",
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: kMainColor,
+                                fontSize: Responsive.isTablet(context) ? 24 : screenWidth * 0.04,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

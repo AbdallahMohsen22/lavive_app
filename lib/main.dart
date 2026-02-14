@@ -51,16 +51,24 @@ import 'shared/shared/helper/quantity_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp();
 
-  // Request permission
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
+    // Request permission
+    FirebaseMessaging messaging = FirebaseMessaging.instance;
+    await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
 
+    final firebaseNotifications = FirebaseNotifications();
+    firebaseNotifications.initNotifications();
+  } catch (e) {
+    if (kDebugMode) {
+      log("Firebase initialization failed: $e");
+    }
+  }
   await CacheHelper.init();
   await Hive.initFlutter();
   Hive.registerAdapter(ProductModelAdapter());
@@ -72,9 +80,6 @@ void main() async {
   if (kDebugMode) {
     log("token===>>$token");
   }
-
-  final firebaseNotifications = FirebaseNotifications();
-  firebaseNotifications.initNotifications();
   // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(BlocProvider(
@@ -90,75 +95,77 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
       designSize: const Size(428, 926),
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => QuantityProvider()),
-          ChangeNotifierProvider(create: (context) => ButtonPositionProvider()),
-          ChangeNotifierProvider(create: (context) => LoginController()),
-        ],
-        child: MultiBlocProvider(
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return MultiProvider(
           providers: [
-            BlocProvider(create: (context) => GetCategoriesCubit()),
-            BlocProvider(create: (context) => AuthCubit()),
-            BlocProvider(create: (context) => GetPopularDealsCubit()),
-            BlocProvider(create: (context) => ProductsCubit()),
-            BlocProvider(create: (context) => GetSubCategoriesCubit()),
-            BlocProvider(create: (context) => GetSubProductsCubit()),
-            BlocProvider(create: (context) => AllProductsCubit()),
-            BlocProvider(create: (context) => SearchCubit()),
-            BlocProvider(create: (context) => GetOneProductCubit()),
-            BlocProvider(
-                create: (context) => CartCubit()..loadCartFromStorage()),
-            BlocProvider(create: (context) => ProfileCubit()),
-            BlocProvider(create: (context) => AddressCubit()),
-            BlocProvider(create: (context) => BannersCubit()),
-            BlocProvider(create: (context) => OrdersCubit()),
-            BlocProvider(create: (context) => FavoritesCubit()),
-            BlocProvider(create: (context) => ChatCubit()),
-            BlocProvider(create: (context) => NotisCubit()),
-            BlocProvider(create: (context) => WalletCubit()),
-            BlocProvider(
-                create: (context) =>
-                    ThemeCubit()..changeTheme(ThemeStat.Initial)),
+            ChangeNotifierProvider(create: (_) => QuantityProvider()),
+            ChangeNotifierProvider(create: (context) => ButtonPositionProvider()),
+            ChangeNotifierProvider(create: (context) => LoginController()),
           ],
-          child: BlocBuilder<ThemeCubit, ThemeState>(builder: (context, state) {
-            final theme =
-                state is AppDarkTheme ? DarkTheme.theme : LightTheme.theme;
+          child: MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (context) => GetCategoriesCubit()),
+              BlocProvider(create: (context) => AuthCubit()),
+              BlocProvider(create: (context) => GetPopularDealsCubit()),
+              BlocProvider(create: (context) => ProductsCubit()),
+              BlocProvider(create: (context) => GetSubCategoriesCubit()),
+              BlocProvider(create: (context) => GetSubProductsCubit()),
+              BlocProvider(create: (context) => AllProductsCubit()),
+              BlocProvider(create: (context) => SearchCubit()),
+              BlocProvider(create: (context) => GetOneProductCubit()),
+              BlocProvider(
+                  create: (context) => CartCubit()..loadCartFromStorage()),
+              BlocProvider(create: (context) => ProfileCubit()),
+              BlocProvider(create: (context) => AddressCubit()),
+              BlocProvider(create: (context) => BannersCubit()),
+              BlocProvider(create: (context) => OrdersCubit()),
+              BlocProvider(create: (context) => FavoritesCubit()),
+              BlocProvider(create: (context) => ChatCubit()),
+              BlocProvider(create: (context) => NotisCubit()),
+              BlocProvider(create: (context) => WalletCubit()),
+              BlocProvider(
+                  create: (context) =>
+                      ThemeCubit()..changeTheme(ThemeStat.Initial)),
+            ],
+            child: BlocBuilder<ThemeCubit, ThemeState>(
+              builder: (context, state) {
+                final theme = state is AppDarkTheme ? DarkTheme.theme : LightTheme.theme;
 
-            return BlocBuilder<LangCubit, Locale>(
-              builder: (context, locale) {
-                return MaterialApp(
-                  navigatorKey: Go.navigatorKey,
-                  routes: {
-                    "root_view": (context) => const RootView(),
-                    "sub_categories_page": (context) =>
-                        const SubCategoriesGrid(),
-                    "product_details_page": (context) => const ProductScreen(),
-                    "order_details_page": (context) =>
-                        const OrderDetailScreen(),
+                return BlocBuilder<LangCubit, Locale>(
+                  builder: (context, locale) {
+                    return MaterialApp(
+                      navigatorKey: Go.navigatorKey,
+                      routes: {
+                        "root_view": (context) => const RootView(),
+                        "sub_categories_page": (context) => const SubCategoriesGrid(),
+                        "product_details_page": (context) => const ProductScreen(),
+                        "order_details_page": (context) => const OrderDetailScreen(),
+                      },
+                      debugShowCheckedModeBanner: false,
+                      theme: theme,
+                      home: const SplashScreen(),
+                      builder: EasyLoading.init(),
+                      localizationsDelegates: const [
+                        AppLocalizations.delegate,
+                        GlobalMaterialLocalizations.delegate,
+                        GlobalWidgetsLocalizations.delegate,
+                        GlobalCupertinoLocalizations.delegate,
+                      ],
+                      supportedLocales: const [
+                        Locale('en', ''),
+                        Locale('ar', ''),
+                      ],
+                      locale: locale,
+                    );
                   },
-                  debugShowCheckedModeBanner: false,
-                  theme: theme,
-                  //home: token != null ? const SplashScreen() :const AuthContainer(),
-                  home: const SplashScreen(),
-                  builder: EasyLoading.init(),
-                  localizationsDelegates: const [
-                    AppLocalizations.delegate,
-                    GlobalMaterialLocalizations.delegate,
-                    GlobalWidgetsLocalizations.delegate,
-                    GlobalCupertinoLocalizations.delegate,
-                  ],
-                  supportedLocales: const [
-                    Locale('en', ''),
-                    Locale('ar', ''),
-                  ],
-                  locale: locale,
                 );
               },
-            );
-          }),
-        ),
-      ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
