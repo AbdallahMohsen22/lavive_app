@@ -13,6 +13,8 @@ import '../../../models/user_model.dart';
 import '../../../shared/shared/constants.dart';
 import '../../Auth/login.dart';
 import '../../Auth/register.dart';
+import '../../../cubits/all_products_cubit/all_products_cubit.dart';
+import '../../../models/all_products_model.dart';
 
 class AddresessScreen extends StatefulWidget {
   const AddresessScreen({super.key});
@@ -25,10 +27,12 @@ class _AddresessScreenState extends State<AddresessScreen> {
   final titleController = TextEditingController();
   final addressController = TextEditingController();
   final phoneController = TextEditingController();
+  final cityController = TextEditingController();
 
   @override
   void initState() {
     BlocProvider.of<AddressCubit>(context).getAllAddresess();
+    BlocProvider.of<AllProductsCubit>(context).getAllProducts();
     log("token===>>$token");
     super.initState();
   }
@@ -38,6 +42,7 @@ class _AddresessScreenState extends State<AddresessScreen> {
     titleController.dispose();
     addressController.dispose();
     phoneController.dispose();
+    cityController.dispose();
     super.dispose();
   }
 
@@ -404,6 +409,81 @@ class _AddresessScreenState extends State<AddresessScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
+                  BlocBuilder<AllProductsCubit, AllProductsState>(
+                    builder: (context, state) {
+                      List<City> cities = [];
+                      bool isLoading = false;
+                      if (state is AllProductsLoading) {
+                        isLoading = true;
+                      } else if (state is AllProductsSuccess) {
+                        cities = state.allProductsModel.cities ?? [];
+                      }
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Text(
+                          //   AppLocalizations.of(context).translate("city"),
+                          //   style: const TextStyle(
+                          //       fontSize: 16, fontWeight: FontWeight.w500),
+                          // ),
+                          // const SizedBox(height: 5),
+                          isLoading
+                              ? const LinearProgressIndicator()
+                              : DropdownButtonFormField<String>(
+                                  value: cityController.text.isNotEmpty &&
+                                          cities.any((city) =>
+                                              (AppLocalizations.of(context)
+                                                          .locale
+                                                          .languageCode ==
+                                                      'ar'
+                                                  ? city.titleAr
+                                                  : city.titleEn) ==
+                                              cityController.text)
+                                      ? cityController.text
+                                      : null,
+                                  hint: Text(AppLocalizations.of(context)
+                                      .translate("choose_city")),
+                                  items: cities.map((city) {
+                                    String cityName =
+                                        AppLocalizations.of(context)
+                                                    .locale
+                                                    .languageCode ==
+                                                'ar'
+                                            ? city.titleAr!
+                                            : city.titleEn!;
+                                    return DropdownMenuItem<String>(
+                                      value: cityName,
+                                      child: Text(cityName),
+                                    );
+                                  }).toList(),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      cityController.text = value ?? "";
+                                    });
+                                  },
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please select your city';
+                                    }
+                                    return null;
+                                  },
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white12,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                      borderSide: const BorderSide(
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   _buildTextField(
                     controller: addressController,
                     labelText:
@@ -419,9 +499,11 @@ class _AddresessScreenState extends State<AddresessScreen> {
                       if (formKey.currentState!.validate()) {
                         if (titleController.text.isNotEmpty &&
                             phoneController.text.isNotEmpty &&
-                            addressController.text.isNotEmpty) {
+                            addressController.text.isNotEmpty &&
+                            cityController.text.isNotEmpty) {
                           AddressModel address = AddressModel(
-                            address: addressController.text,
+                            address:
+                                "${cityController.text}, ${addressController.text}",
                             phone: phoneController.text,
                             title: titleController.text,
                           );
