@@ -369,7 +369,9 @@ class _AddresessScreenState extends State<AddresessScreen> {
     var formKey = GlobalKey<FormState>();
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+      ),
       builder: (context) {
         return Padding(
           padding: EdgeInsets.only(
@@ -431,6 +433,9 @@ class _AddresessScreenState extends State<AddresessScreen> {
                           isLoading
                               ? const LinearProgressIndicator()
                               : DropdownButtonFormField<String>(
+                                  isExpanded: true,
+                                  borderRadius: BorderRadius.circular(20),
+                                  dropdownColor: Colors.white,
                                   value: cityController.text.isNotEmpty &&
                                           cities.any((city) =>
                                               (AppLocalizations.of(context)
@@ -454,7 +459,11 @@ class _AddresessScreenState extends State<AddresessScreen> {
                                             : city.titleEn!;
                                     return DropdownMenuItem<String>(
                                       value: cityName,
-                                      child: Text(cityName),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10),
+                                        child: Text(cityName),
+                                      ),
                                     );
                                   }).toList(),
                                   onChanged: (value) {
@@ -470,11 +479,24 @@ class _AddresessScreenState extends State<AddresessScreen> {
                                   },
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: Colors.white12,
+                                    fillColor: Colors.grey[100],
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(15),
+                                      borderSide: BorderSide(
+                                        color: Colors.grey.shade400,
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                      borderSide: BorderSide(
+                                        color: Colors.grey.shade400,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(15),
                                       borderSide: const BorderSide(
-                                        color: Colors.grey,
+                                        color: kMainColor,
+                                        width: 2,
                                       ),
                                     ),
                                   ),
@@ -646,9 +668,10 @@ class _AddresessScreenState extends State<AddresessScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(15, 2, 15, 0),
       decoration: BoxDecoration(
+        color: Colors.grey[100],
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: Colors.grey,
+          color: Colors.grey.shade400,
         ),
       ),
       child: TextFormField(

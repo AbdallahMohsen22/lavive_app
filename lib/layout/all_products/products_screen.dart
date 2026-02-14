@@ -369,9 +369,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                                   .decreaseQuantity(productID),
                                               child: Container(
                                                 width:
-                                                    constraints.maxWidth * 0.09,
+                                                    constraints.maxWidth * 0.06,
                                                 height:
-                                                    constraints.maxWidth * 0.09,
+                                                    constraints.maxWidth * 0.06,
                                                 decoration: const BoxDecoration(
                                                   shape: BoxShape.circle,
                                                   color: kMainColor,
@@ -422,9 +422,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                               },
                                               child: Container(
                                                 width:
-                                                    constraints.maxWidth * 0.09,
+                                                    constraints.maxWidth * 0.06,
                                                 height:
-                                                    constraints.maxWidth * 0.09,
+                                                    constraints.maxWidth * 0.06,
                                                 decoration: const BoxDecoration(
                                                   shape: BoxShape.circle,
                                                   color: kMainColor,

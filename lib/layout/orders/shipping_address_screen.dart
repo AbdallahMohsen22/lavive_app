@@ -201,6 +201,9 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                               isLoading
                                   ? const LinearProgressIndicator()
                                   : DropdownButtonFormField<String>(
+                                      isExpanded: true,
+                                      borderRadius: BorderRadius.circular(20),
+                                      dropdownColor: Colors.white,
                                       value: cityController.text.isNotEmpty &&
                                               cities.any((city) =>
                                                   (AppLocalizations.of(context)
@@ -224,7 +227,11 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                                                 : city.titleEn!;
                                         return DropdownMenuItem<String>(
                                           value: cityName,
-                                          child: Text(cityName),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10),
+                                            child: Text(cityName),
+                                          ),
                                         );
                                       }).toList(),
                                       onChanged: (value) {
@@ -243,8 +250,25 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                                         fillColor: const Color(0xffE3EBF0),
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                              BorderRadius.circular(8),
-                                          borderSide: BorderSide.none,
+                                              BorderRadius.circular(12),
+                                          borderSide: BorderSide(
+                                            color: Colors.grey.shade400,
+                                          ),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          borderSide: BorderSide(
+                                            color: Colors.grey.shade400,
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          borderSide: const BorderSide(
+                                            color: Color(0xff0E6328),
+                                            width: 2,
+                                          ),
                                         ),
                                       ),
                                     ),
