@@ -94,6 +94,9 @@ class _SlidingDetailsState extends State<SlidingDetails> {
             size: size.width * 0.1,
           ),
         ),
+        actions: const [
+          HomeButton(),
+        ],
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
@@ -171,7 +174,7 @@ class _SlidingDetailsState extends State<SlidingDetails> {
                           Text(
                             isPackaging == 1
                                 ? "${(double.tryParse(widget.banner.price ?? "0") ?? 0) + (double.tryParse(widget.banner.packaging ?? "0") ?? 0)}"
-                                : "${widget.banner.price ?? "0"}",
+                                : widget.banner.price ?? "0",
                             style: TextStyle(
                               fontSize: size.width * 0.045,
                               fontWeight: FontWeight.bold,

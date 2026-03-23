@@ -400,6 +400,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
             ),
           ),
           actions: [
+            const HomeButton(),
             IconButton(
               onPressed: _showAddProductBottomSheet,
               icon: const Icon(Icons.add_shopping_cart, color: kMainColor),

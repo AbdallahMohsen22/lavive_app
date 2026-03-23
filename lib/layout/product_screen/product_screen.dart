@@ -36,9 +36,15 @@ class _ProductScreenState extends State<ProductScreen> {
   Future<void> determineProductID() async {
     final prefs = await SharedPreferences.getInstance();
 
+    // Check arguments from ModalRoute (passed from notifications)
+    final args = ModalRoute.of(context)?.settings.arguments;
+    log("Checking product details arguments: $args");
+
     setState(() {
       if (widget.productID != null) {
         theProductID = widget.productID;
+      } else if (args != null) {
+        theProductID = args.toString();
       } else if (prefs.containsKey('product_id_from_notis_screen')) {
         theProductID = prefs.getInt('product_id_from_notis_screen')?.toString();
       } else if (prefs.containsKey('product_id')) {
@@ -49,9 +55,10 @@ class _ProductScreenState extends State<ProductScreen> {
     });
 
     if (theProductID != null) {
+      log("Product ID determined: $theProductID");
       triggerProductCubit();
     } else {
-      print('Error: Unable to determine product ID.');
+      log('Error: Unable to determine product ID.');
     }
   }
 
@@ -157,6 +164,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     size: size.width * 0.1,
                   )),
               actions: [
+                const HomeButton(),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: IconButton(
@@ -276,8 +284,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             ),
                             SizedBox(height: size.height * 0.02),
                             Text(
-                              AppLocalizations.of(context)
-                                  .translate("price"),
+                              AppLocalizations.of(context).translate("price"),
                               style: TextStyle(fontSize: size.width * 0.04),
                             ),
                             Row(

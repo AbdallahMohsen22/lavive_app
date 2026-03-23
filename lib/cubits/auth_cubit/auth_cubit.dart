@@ -141,8 +141,9 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("name", name ?? "");
           await prefs.setString("email", email ?? "");
           await prefs.setString("phone", phone ?? "");
-          if (image != null)
+          if (image != null) {
             await prefs.setString("image", image!); // Save image
+          }
           await prefs.setString("token", _token ?? "");
           await prefs.setBool("IsSignInDone", true);
 
@@ -197,8 +198,9 @@ class AuthCubit extends Cubit<AuthState> {
           await prefs.setString("name", name ?? "");
           await prefs.setString("email", email ?? "");
           await prefs.setString("phone", phone ?? "");
-          if (image != null)
+          if (image != null) {
             await prefs.setString("image", image!); // Save image
+          }
           await prefs.setString("token", _token ?? "");
           await prefs.setBool("IsSignInDone", true);
 

@@ -13,6 +13,7 @@ import 'package:vegesea/models/all_products_model.dart' hide Data;
 import 'package:vegesea/layout/orders/orders_screen.dart';
 import 'package:vegesea/layout/orders/shipping_address_screen.dart';
 import 'package:vegesea/layout/orders/webview_screen.dart';
+import 'package:vegesea/models/get_all_addresses_model.dart' hide Data;
 import 'package:vegesea/services/address_services.dart';
 import 'package:vegesea/shared/shared/app_localization.dart';
 import 'package:vegesea/shared/shared/components/components.dart';
@@ -150,9 +151,9 @@ class _CartScreenState extends State<CartScreen> {
       ]);
 
       if (isFastDelivery) {
-        formData.fields.add(MapEntry('delivery_type', '1'));
+        formData.fields.add(const MapEntry('delivery_type', '1'));
       } else {
-        formData.fields.add(MapEntry('delivery_type', '0'));
+        formData.fields.add(const MapEntry('delivery_type', '0'));
         formData.fields.add(
             MapEntry('scheduled_delivery_date', selectedDeliveryDate ?? ''));
         formData.fields.add(
@@ -494,123 +495,157 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  void _showAddressSelectionBottomSheet(
-      BuildContext context, bool isDonate) async {
-    final addresses = await fetchAllAddresses();
-    if (!mounted) return;
+  void _showAddressSelectionBottomSheet(BuildContext context) async {
+    // Show a loading indicator while fetching addresses
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
+    );
+
+    GetAllAddressesModel addresses;
+    try {
+      addresses = await fetchAllAddresses();
+      if (context.mounted) Navigator.pop(context); // Remove loading indicator
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context); // Remove loading indicator
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+      }
+      return;
+    }
+
+    if (!context.mounted) return;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.6,
-          minChildSize: 0.3,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Padding(
-              padding: const EdgeInsets.all(16.0),
+      backgroundColor: Colors.transparent,
+      builder: (bottomSheetContext) {
+        int? selectedAddressId;
+        if (addresses.data != null && addresses.data!.isNotEmpty) {
+          selectedAddressId = addresses.data![0].id;
+        }
+
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Container(
+              padding: EdgeInsets.only(
+                left: 20,
+                right: 20,
+                top: 20,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 30,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 50,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 25),
                   Text(
                     AppLocalizations.of(context)
                         .translate('choose an address or payment method'),
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.lato(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.black87,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  //if (addresses.data!.isEmpty)
-                  Center(
-                      child: defaultButton(
-                          function: () {
-                            Navigator.pop(context);
-                            navigateTo(context, const ShippingAddressScreen());
+                  const SizedBox(height: 30),
+
+                  // ADD NEW ADDRESS Button
+                  defaultButton(
+                    function: () {
+                      Navigator.pop(context);
+                      navigateTo(context, const ShippingAddressScreen());
+                    },
+                    text: AppLocalizations.of(context)
+                        .translate('add new address'),
+                    isUpperCase: true,
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  if (addresses.data != null && addresses.data!.isNotEmpty) ...[
+                    // Dropdown for Addresses
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[50],
+                        borderRadius: BorderRadius.circular(15),
+                        border: Border.all(color: Colors.grey[300]!),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          value: selectedAddressId,
+                          hint: Text(AppLocalizations.of(context)
+                              .translate('address')),
+                          isExpanded: true,
+                          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+                              color: kMainColor),
+                          dropdownColor: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          items: addresses.data!.map((address) {
+                            return DropdownMenuItem<int>(
+                              value: address.id,
+                              child: Text(
+                                address.address ?? address.title ?? '',
+                                style: GoogleFonts.lato(
+                                    fontSize: 16, fontWeight: FontWeight.w600),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            setModalState(() {
+                              selectedAddressId = value;
+                            });
                           },
-                          text: AppLocalizations.of(context)
-                              .translate('add new address'))),
-                  //else
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Expanded(
-                            child: isDonate == true
-                                ? ListView.builder(
-                                    controller: scrollController,
-                                    itemCount: addresses.data!.length,
-                                    itemBuilder: (context, index) {
-                                      final address = addresses.data![index];
-                                      return Column(
-                                        children: [
-                                          Card(
-                                            margin: const EdgeInsets.symmetric(
-                                                vertical: 8.0),
-                                            child: ListTile(
-                                              title: Text(
-                                                address.address!,
-                                                style: const TextStyle(
-                                                    fontWeight:
-                                                        FontWeight.w600),
-                                              ),
-                                              trailing: const Icon(
-                                                  Icons.arrow_forward_ios),
-                                              onTap: () {
-                                                final navigator = Navigator.of(
-                                                    context); // خد الـ Navigator من CartScreen
-                                                navigator
-                                                    .pop(); // اقفل الـ Bottom Sheet
-
-                                                // مرر الـ navigator للدالة
-                                                _showPaymentTypeSelection(
-                                                    navigator,
-                                                    address.id!.toString());
-                                              },
-                                            ),
-                                          ),
-                                          const SizedBox(height: 40),
-                                          defaultButton(
-                                            function: () {
-                                              _showAddressSelectionBottomSheet(
-                                                  context, false);
-                                            },
-                                            text: AppLocalizations.of(context)
-                                                .translate('Donate'),
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  )
-                                : ListView.builder(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 20),
-                                    controller: scrollController,
-                                    itemCount: 1,
-                                    itemBuilder: (context, index) {
-                                      final address = addresses.data![index];
-                                      return defaultButton(
-                                          function: () {
-                                            final navigator = Navigator.of(
-                                                context); // خد الـ Navigator من CartScreen
-                                            navigator
-                                                .pop(); // اقفل الـ Bottom Sheet
-
-                                            // مرر الـ navigator للدالة
-                                            _showPaymentTypeSelection(navigator,
-                                                address.id!.toString());
-                                          },
-                                          text: AppLocalizations.of(context)
-                                              .translate('donate now'));
-                                    },
-                                  )),
-                      ],
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 40),
+
+                    // DONATE Button
+                    defaultButton(
+                      function: () {
+                        if (selectedAddressId != null) {
+                          final navigator = Navigator.of(bottomSheetContext);
+                          Navigator.pop(bottomSheetContext);
+                          _showPaymentTypeSelection(
+                            navigator,
+                            selectedAddressId.toString(),
+                          );
+                        }
+                      },
+                      text: AppLocalizations.of(context).translate('Donate'),
+                      isUpperCase: true,
+                    ),
+                  ] else ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      child: Text(
+                        AppLocalizations.of(context).translate('no addresses'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             );
@@ -1192,7 +1227,7 @@ class _CartScreenState extends State<CartScreen> {
                                     ),
                                   ] else ...[
                                     DropdownButtonFormField<String>(
-                                      value: selectedDeliveryDate,
+                                      initialValue: selectedDeliveryDate,
                                       decoration: InputDecoration(
                                         labelText: AppLocalizations.of(context)
                                             .translate('Delivery Date'),
@@ -1241,7 +1276,7 @@ class _CartScreenState extends State<CartScreen> {
                                         height: constraints.maxHeight * 0.015),
                                     // Time Slot Dropdown
                                     DropdownButtonFormField<String>(
-                                      value: selectedDeliveryTime,
+                                      initialValue: selectedDeliveryTime,
                                       decoration: InputDecoration(
                                         labelText: AppLocalizations.of(context)
                                             .translate('Delivery Time'),
@@ -1766,7 +1801,7 @@ class _CartScreenState extends State<CartScreen> {
                                             await checkStockAvailability();
                                         if (stockAvailable) {
                                           _showAddressSelectionBottomSheet(
-                                              context, true);
+                                              context);
                                         }
                                       },
                                       text: AppLocalizations.of(context)

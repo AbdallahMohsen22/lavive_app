@@ -79,6 +79,9 @@ class _AddresessScreenState extends State<AddresessScreen> {
               ),
               title:
                   Text(AppLocalizations.of(context).translate("address book")),
+              actions: const [
+                HomeButton(),
+              ],
             ),
             body: Padding(
               padding: EdgeInsets.symmetric(
@@ -436,17 +439,18 @@ class _AddresessScreenState extends State<AddresessScreen> {
                                   isExpanded: true,
                                   borderRadius: BorderRadius.circular(20),
                                   dropdownColor: Colors.white,
-                                  value: cityController.text.isNotEmpty &&
-                                          cities.any((city) =>
-                                              (AppLocalizations.of(context)
-                                                          .locale
-                                                          .languageCode ==
-                                                      'ar'
-                                                  ? city.titleAr
-                                                  : city.titleEn) ==
-                                              cityController.text)
-                                      ? cityController.text
-                                      : null,
+                                  initialValue:
+                                      cityController.text.isNotEmpty &&
+                                              cities.any((city) =>
+                                                  (AppLocalizations.of(context)
+                                                              .locale
+                                                              .languageCode ==
+                                                          'ar'
+                                                      ? city.titleAr
+                                                      : city.titleEn) ==
+                                                  cityController.text)
+                                          ? cityController.text
+                                          : null,
                                   hint: Text(AppLocalizations.of(context)
                                       .translate("choose_city")),
                                   items: cities.map((city) {

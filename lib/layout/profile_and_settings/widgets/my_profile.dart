@@ -177,6 +177,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              actions: const [
+                HomeButton(),
+              ],
               centerTitle: false,
             ),
             body: SingleChildScrollView(

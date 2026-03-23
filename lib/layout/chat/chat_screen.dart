@@ -44,6 +44,9 @@ class _ChatScreenState extends State<ChatScreen> {
       appBar: AppBar(
         centerTitle: true,
         title: Text(AppLocalizations.of(context).translate("live chat")),
+        actions: const [
+          HomeButton(),
+        ],
       ),
       body: token == null
           ? Padding(

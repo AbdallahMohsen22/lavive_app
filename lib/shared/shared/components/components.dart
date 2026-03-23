@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -159,6 +158,26 @@ Widget defaultTextButton({
         text.toUpperCase(),
       ),
     );
+
+class HomeButton extends StatelessWidget {
+  const HomeButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () {
+        Navigator.pushNamedAndRemoveUntil(
+            context, 'root_view', (route) => false);
+      },
+      icon: Image.asset(
+        "assets/images/home.png",
+        height: 25,
+        width: 25,
+        color: kMainColor,
+      ),
+    );
+  }
+}
 
 Widget defaultFormField({
   required TextEditingController controller,

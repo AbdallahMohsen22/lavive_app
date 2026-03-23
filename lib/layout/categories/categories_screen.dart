@@ -1,7 +1,6 @@
 // ignore_for_file: unused_local_variable
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:vegesea/layout/categories/widgets/categories_grid.dart';
 import 'package:vegesea/layout/root_view.dart';
@@ -43,10 +42,7 @@ class CategoriesPage extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                SvgPicture.asset(
-                  "assets/images/home_icons/vertical_dots.svg",
-                  color: Colors.white,
-                )
+                const HomeButton(),
               ],
             ),
             const SizedBox(height: 5),

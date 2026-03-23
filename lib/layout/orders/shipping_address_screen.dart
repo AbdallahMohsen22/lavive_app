@@ -69,6 +69,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                 onPressed: () => Navigator.pop(context),
               ),
               actions: [
+                const HomeButton(),
                 IconButton(
                   icon: const Icon(Icons.more_vert),
                   onPressed: () {},
@@ -204,7 +205,7 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                                       isExpanded: true,
                                       borderRadius: BorderRadius.circular(20),
                                       dropdownColor: Colors.white,
-                                      value: cityController.text.isNotEmpty &&
+                                      initialValue: cityController.text.isNotEmpty &&
                                               cities.any((city) =>
                                                   (AppLocalizations.of(context)
                                                               .locale

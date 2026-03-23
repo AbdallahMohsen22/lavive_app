@@ -68,6 +68,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ),
           ),
         ),
+        actions: const [
+                HomeButton(),
+              ],
         centerTitle: true,
       ),
       body: FutureBuilder<AllOrdersModel>(

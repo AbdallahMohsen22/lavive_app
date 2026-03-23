@@ -108,6 +108,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                           color: Colors.grey,
                         ),
                         const Spacer(),
+                        const HomeButton(),
                       ],
                     ),
                     SizedBox(height: maxHeight * 0.02),
@@ -273,14 +274,20 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(height: maxHeight * 0.05),
-                    IconButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        icon: Icon(
-                          Icons.arrow_back_ios,
-                          size: constraints.maxWidth * 0.08,
-                        )),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: Icon(
+                              Icons.arrow_back_ios,
+                              size: constraints.maxWidth * 0.08,
+                            )),
+                        const HomeButton(),
+                      ],
+                    ),
                     Expanded(
                         child: SubCategoriesList(
                             subNumber: widget.catID)), //logic تتشال

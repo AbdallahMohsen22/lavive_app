@@ -79,6 +79,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           icon: const Icon(Icons.arrow_back_ios),
         ),
         centerTitle: true,
+        actions: const [
+          HomeButton(),
+        ],
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: screenSize.width * 0.03),

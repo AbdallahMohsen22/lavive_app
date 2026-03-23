@@ -36,6 +36,9 @@ class TrackOrderView extends StatelessWidget {
         title: Text(
           AppLocalizations.of(context).translate("track order"),
         ),
+        actions: const [
+          HomeButton(),
+        ],
         centerTitle: true,
       ),
       body: Padding(

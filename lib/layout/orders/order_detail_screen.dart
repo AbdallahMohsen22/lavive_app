@@ -40,9 +40,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Future<void> determineOrderID() async {
     final prefs = await SharedPreferences.getInstance();
 
+    // Check arguments from ModalRoute (passed from notifications)
+    final args = ModalRoute.of(context)?.settings.arguments;
+    log("Checking order details arguments: $args");
+
     setState(() {
       if (widget.orderId != null) {
         theOrderID = widget.orderId;
+      } else if (args is int) {
+        theOrderID = args;
       } else if (prefs.containsKey('order_id_from_notis_screen')) {
         theOrderID = prefs.getInt('order_id_from_notis_screen');
       } else if (prefs.containsKey('order_id')) {
@@ -53,9 +59,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     });
 
     if (theOrderID != null) {
+      log("Order ID determined: $theOrderID");
       triggerOrderCubit();
     } else {
-      print('Error: Unable to determine order ID.');
+      log('Error: Unable to determine order ID.');
     }
   }
 
@@ -128,11 +135,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     super.dispose();
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
+  // void _showMessage(String message) {
+  //   ScaffoldMessenger.of(context).showSnackBar(
+  //     SnackBar(content: Text(message)),
+  //   );
+  // }
 
   String _getStatusText(int? status) {
     switch (status) {
@@ -447,12 +454,16 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return BlocConsumer<OrdersCubit, OrdersState>(
       listener: (context, state) {
         if (state is DeleteOrderSuccess) {
-          _showMessage(state.deleteOrderSuccessMessage);
+          //_showMessage(state.deleteOrderSuccessMessage);
+          showSnackBarMessage(context, state.deleteOrderSuccessMessage,
+              Colors.green, Icons.check);
           context.read<WalletCubit>().fetchWalletBalance();
           navigateAndFinish(context, const RootView());
           BlocProvider.of<OrdersCubit>(context).getAllOrderes();
         } else if (state is DeleteOrderFaluire) {
-          _showMessage(state.deleteOrderFaluireMessage);
+          //_showMessage(state.deleteOrderFaluireMessage);
+          showSnackBarMessage(context, state.deleteOrderFaluireMessage,
+              Colors.red, Icons.error_outline);
           showDialog(
             context: context,
             builder: (context) {
@@ -500,10 +511,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             }
           });
         } else if (state is RefundOrderSuccess) {
-          _showMessage(state.message);
+          showSnackBarMessage(
+              context, state.message, Colors.green, Icons.check);
+          setState(() {
+            orderModel = null;
+          });
           BlocProvider.of<OrdersCubit>(context).getOneOrdere(theOrderID!);
+          BlocProvider.of<OrdersCubit>(context).getAllOrderes();
+          context.read<WalletCubit>().fetchWalletBalance();
         } else if (state is RefundOrderFaluire) {
-          _showMessage(state.message);
+          //_showMessage(state.message);
+          showSnackBarMessage(
+              context, state.message, Colors.red, Icons.error_outline);
         }
       },
       builder: (context, state) {
@@ -535,6 +554,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                 ),
               ),
+              actions: const [
+                HomeButton(),
+              ],
             ),
             body: Padding(
               padding: const EdgeInsets.all(16.0),
@@ -1175,13 +1197,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
               title: Text(
                 AppLocalizations.of(context).translate('order details'),
-                style: GoogleFonts.lato(
-                  textStyle: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
               ),
+              actions: const [
+                HomeButton(),
+              ],
             ),
             body: Center(
               child:

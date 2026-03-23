@@ -24,6 +24,9 @@ class NotificationsScreen extends StatelessWidget {
           AppLocalizations.of(context).translate('noti'),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: const [
+          HomeButton(),
+        ],
       ),
       body: const Padding(
         padding: EdgeInsets.symmetric(horizontal: 16),

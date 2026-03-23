@@ -34,9 +34,15 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
   Future<void> determineCategoryNumber() async {
     final prefs = await SharedPreferences.getInstance();
 
+    // Check arguments from ModalRoute (passed from notifications)
+    final args = ModalRoute.of(context)?.settings.arguments;
+    log("Checking category details arguments: $args");
+
     setState(() {
       if (widget.subNumber != null) {
         theCategoryNumber = widget.subNumber;
+      } else if (args is int) {
+        theCategoryNumber = args;
       } else if (prefs.containsKey('category_id_from_notis_screen')) {
         theCategoryNumber = prefs.getInt('category_id_from_notis_screen');
       } else if (prefs.containsKey('category_id')) {
@@ -47,9 +53,10 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
     });
 
     if (theCategoryNumber != null) {
+      log("Category ID determined: $theCategoryNumber");
       triggerCategoriesCubit();
     } else {
-      print('Error: Unable to determine category Number.');
+      log('Error: Unable to determine category number.');
     }
   }
 
@@ -131,6 +138,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             color: Colors.grey,
                           ),
                           const Spacer(),
+                          const HomeButton(),
                         ],
                       ),
                       SizedBox(height: maxHeight * 0.02),
@@ -221,6 +229,7 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                             ),
                           ),
                           const Spacer(),
+                          const HomeButton(),
                         ],
                       ),
                       SizedBox(height: maxHeight * 0.02),
@@ -444,21 +453,26 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                   ),
                                                 ),
                                               ),
-                                              AppLocalizations.of(context).locale.languageCode == "ar" ?
-                                              Text(
-                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? ''}",
-                                                style: TextStyle(
-                                                  fontSize: fontSize,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ) :
-                                              Text(
-                                                "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? ''}",
-                                                style: TextStyle(
-                                                  fontSize: fontSize,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
+                                              AppLocalizations.of(context)
+                                                          .locale
+                                                          .languageCode ==
+                                                      "ar"
+                                                  ? Text(
+                                                      "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleAr ?? ''}",
+                                                      style: TextStyle(
+                                                        fontSize: fontSize,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    )
+                                                  : Text(
+                                                      "${quantityProvider.getQuantity(productId).toInt()} ${product.unit?.titleEn ?? ''}",
+                                                      style: TextStyle(
+                                                        fontSize: fontSize,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
                                               GestureDetector(
                                                 onTap: () {
                                                   double currentQty =
@@ -520,7 +534,9 @@ class _SubCategoriesGridState extends State<SubCategoriesGrid> {
                                                       screenSize.width * 0.01),
                                               Text(
                                                 (product.amount ?? 0) > 0
-                                                    ? AppLocalizations.of(context).translate("In Stock")
+                                                    ? AppLocalizations.of(
+                                                            context)
+                                                        .translate("In Stock")
                                                     : AppLocalizations.of(
                                                             context)
                                                         .translate(

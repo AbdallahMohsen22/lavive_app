@@ -103,11 +103,13 @@ class _NotiItemState extends State<NotiItem> {
               return GestureDetector(
                 onTap: () {
                   if (productID != null) {
-                    navigateTo(context, const ProductScreen());
+                    navigateTo(context,
+                        ProductScreen(productID: productID.toString()));
                   } else if (categoryID != null) {
-                    navigateTo(context, const SubCategoriesGrid());
+                    navigateTo(
+                        context, SubCategoriesGrid(subNumber: categoryID));
                   } else if (orderID != null) {
-                    navigateTo(context, const OrderDetailScreen());
+                    navigateTo(context, OrderDetailScreen(orderId: orderID));
                   }
                 },
                 child: Container(

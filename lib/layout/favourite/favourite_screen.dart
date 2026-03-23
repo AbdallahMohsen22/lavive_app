@@ -49,6 +49,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                     floatingActionButton: const MovableFloatingButton(),
                     appBar: AppBar(
                       title: const Text('Favorites'),
+                      actions: const [
+                        HomeButton(),
+                      ],
                       centerTitle: true,
                     ),
                     body: Padding(
@@ -177,6 +180,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
         : Scaffold(
             appBar: AppBar(
               title: const Text('Favorites'),
+              actions: const [
+                HomeButton(),
+              ],
               centerTitle: true,
             ),
             body: Padding(
