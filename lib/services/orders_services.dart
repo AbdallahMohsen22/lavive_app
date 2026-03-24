@@ -44,7 +44,7 @@ Future<AllOrdersModel> fetchAllOrders() async {
   }
 }
 
-Future<OneOrderModel> fetchOrder(int orderID) async {
+Future<OneOrderModel> fetchOrder(dynamic orderID) async {
   if (token == null) {
     final prefs = await SharedPreferences.getInstance();
     token = prefs.getString("token");
@@ -62,7 +62,11 @@ Future<OneOrderModel> fetchOrder(int orderID) async {
     );
 
     if (response.statusCode == 200) {
-      return OneOrderModel.fromJson(response.data);
+      final model = OneOrderModel.fromJson(response.data);
+      if (model.data == null) {
+        throw Exception("Order details not found on server.");
+      }
+      return model;
     } else {
       throw Exception("Failed to load order");
     }

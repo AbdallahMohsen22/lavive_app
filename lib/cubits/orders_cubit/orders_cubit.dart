@@ -26,7 +26,7 @@ class OrdersCubit extends Cubit<OrdersState> {
   }
 
   ////////////////////////////////////////////////////////////
-  Future<void> getOneOrdere(int orderID) async {
+  Future<void> getOneOrdere(dynamic orderID) async {
     try {
       emit(GetOneOrderLoading());
       final order = await fetchOrder(orderID);
@@ -37,7 +37,7 @@ class OrdersCubit extends Cubit<OrdersState> {
   }
   ////////////////////////////////////////////////////////////
 
-  Future<void> deleteOrder(int orderID) async {
+  Future<void> deleteOrder(dynamic orderID) async {
     try {
       String? token;
       await SharedPreferences.getInstance().then((value) {
@@ -74,7 +74,7 @@ class OrdersCubit extends Cubit<OrdersState> {
   }
 
   Future<void> refundOrder(
-      {required int orderID, required String refundReason}) async {
+      {required dynamic orderID, required String refundReason}) async {
     try {
       emit(RefundOrderLoading());
       String? token;

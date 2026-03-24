@@ -72,10 +72,26 @@ class FirebaseNotifications {
             }
 
             if (response.payload!.startsWith('order_')) {
-              int? orderId = int.tryParse(response.payload!.substring(6));
-              if (orderId != null) {
-                log("Local Notification: Navigating to order $orderId");
-                Go.toName("order_details_page", arguments: orderId);
+              String orderIdOrCode = response.payload!.substring(6);
+              log("Local Notification: Navigating to order $orderIdOrCode");
+              // Numeric ID or alphanumeric Code
+              dynamic targetId = int.tryParse(orderIdOrCode) ?? orderIdOrCode;
+              Go.toName("order_details_page", arguments: targetId);
+              return;
+            }
+
+            if (response.payload!.startsWith('product_')) {
+              int? productId = int.tryParse(response.payload!.substring(8));
+              if (productId != null) {
+                Go.toName("product_details_page", arguments: productId);
+                return;
+              }
+            }
+
+            if (response.payload!.startsWith('category_')) {
+              int? categoryId = int.tryParse(response.payload!.substring(9));
+              if (categoryId != null) {
+                Go.toName("sub_categories_page", arguments: categoryId);
                 return;
               }
             }
@@ -105,12 +121,18 @@ class FirebaseNotifications {
     const NotificationDetails notificationDetails =
         NotificationDetails(android: androidDetails);
 
-    // Determine payload based on message data
+    // Determine payload based on message data or body
+    dynamic orderIdOrCode = _getOrderIdOrCode(message);
     String payload = 'chat';
-    if (message.data.containsKey('order_id')) {
-      payload = 'order_${message.data['order_id']}';
+    
+    if (orderIdOrCode != null) {
+      payload = 'order_$orderIdOrCode';
     } else if (message.data['type'] == 'chat') {
       payload = 'chat';
+    } else if (message.data.containsKey('product_id')) {
+      payload = 'product_${message.data['product_id']}';
+    } else if (message.data.containsKey('category_id')) {
+      payload = 'category_${message.data['category_id']}';
     }
 
     await _flutterLocalNotificationsPlugin.show(
@@ -120,6 +142,35 @@ class FirebaseNotifications {
       notificationDetails,
       payload: payload,
     );
+  }
+
+  dynamic _getOrderIdOrCode(RemoteMessage message) {
+    // 1. Try to get from data payload
+    if (message.data.containsKey('order_id')) {
+      final value = message.data['order_id'];
+      return int.tryParse(value.toString()) ?? value;
+    }
+    if (message.data.containsKey('id')) {
+      final value = message.data['id'];
+      return int.tryParse(value.toString()) ?? value;
+    }
+
+    // 2. Try to extract from notification body (e.g., "Your order #27_1_6.1889 has been confirmed.")
+    final String? body = message.notification?.body;
+    if (body != null) {
+      log("Attempting to extract Order ID from body: $body");
+      // Matches # followed by digits (Order ID)
+      // We take only the numeric part because alphanumeric codes (like 27_1_6.1889) 
+      // are not supported by the fetchOrder API, but their ID part (27) is.
+      final RegExp orderRegExp = RegExp(r'#(\d+)');
+      final match = orderRegExp.firstMatch(body);
+      if (match != null) {
+        final extracted = match.group(1);
+        log("Extracted order ID from body: $extracted");
+        return int.tryParse(extracted!) ?? extracted;
+      }
+    }
+    return null;
   }
 
   void _handleMessage(RemoteMessage? message) async {
@@ -155,30 +206,24 @@ class FirebaseNotifications {
     int? categoryID =
         int.tryParse(message.data['category_id']?.toString() ?? '');
     int? productID = int.tryParse(message.data['product_id']?.toString() ?? '');
-    int? orderID = int.tryParse(message.data['order_id']?.toString() ?? '');
+    dynamic orderIDOrCode = _getOrderIdOrCode(message);
 
-    // Attempt to extract Order ID from body if not found in data
-    if (orderID == null && message.notification?.body != null) {
-      log("Order ID not found in data, attempting to extract from body: ${message.notification!.body}");
-      // Matches # followed by numbers, potentially with underscores/dots (e.g. #26_1_91)
-      final RegExp orderRegExp = RegExp(r'#(\d+)(?:_[\d.]+)?');
-      final match = orderRegExp.firstMatch(message.notification!.body!);
-      if (match != null) {
-        orderID = int.tryParse(match.group(1)!);
-        log("Extracted orderID from body: $orderID");
-      }
-    }
-
-    log("IDs extracted - categoryID: $categoryID, productID: $productID, orderID: $orderID");
+    log("IDs extracted - categoryID: $categoryID, productID: $productID, orderID/Code: $orderIDOrCode");
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     if (categoryID != null) prefs.setInt("category_id", categoryID);
     if (productID != null) prefs.setInt("product_id", productID);
-    if (orderID != null) prefs.setInt("order_id", orderID);
+    if (orderIDOrCode != null) {
+      if (orderIDOrCode is int) {
+        prefs.setInt("order_id", orderIDOrCode);
+      } else {
+        prefs.setString("order_id", orderIDOrCode.toString());
+      }
+    }
 
-    if (orderID != null) {
-      log("Navigating to order details for ID: $orderID");
-      Go.toName("order_details_page", arguments: orderID);
+    if (orderIDOrCode != null) {
+      log("Navigating to order details for ID/Code: $orderIDOrCode");
+      Go.toName("order_details_page", arguments: orderIDOrCode);
       return;
     }
 

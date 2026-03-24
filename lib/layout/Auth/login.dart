@@ -47,12 +47,8 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
           if (state is AuthSuccess) {
             navigateAndFinish(context, const RootView());
           } else if (state is AuthFailure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage),
-                backgroundColor: Colors.red,
-              ),
-            );
+            showSnackBarMessage(
+                context, state.errorMessage, Colors.red, Icons.error_outline);
           }
         },
         builder: (context, state) {
@@ -294,31 +290,21 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                                     user,
                                                                     context);
                                                           } else {
-                                                            ScaffoldMessenger
-                                                                    .of(context)
-                                                                .showSnackBar(
-                                                              const SnackBar(
-                                                                content: Text(
-                                                                    'Google Sign-In canceled or failed'),
-                                                                backgroundColor:
-                                                                    Colors.red,
-                                                              ),
-                                                            );
+                                                            showSnackBarMessage(
+                                                                context,
+                                                                'Google Sign-In canceled or failed',
+                                                                Colors.red,
+                                                                Icons.error_outline);
                                                           }
                                                         } catch (e, stackTrace) {
                                                           log(e.toString());
                                                           log(stackTrace
                                                               .toString());
-                                                          ScaffoldMessenger.of(
-                                                                  context)
-                                                              .showSnackBar(
-                                                            SnackBar(
-                                                              content: Text(
-                                                                  'Failed to sign in with Google: $e'),
-                                                              backgroundColor:
-                                                                  Colors.red,
-                                                            ),
-                                                          );
+                                                          showSnackBarMessage(
+                                                              context,
+                                                              'Failed to sign in with Google: $e',
+                                                              Colors.red,
+                                                              Icons.error_outline);
                                                         }
                                                       }),
                                                 ),
@@ -348,31 +334,21 @@ class _ShopLoginScreenState extends State<ShopLoginScreen> {
                                                                     user,
                                                                     context);
                                                           } else {
-                                                            ScaffoldMessenger
-                                                                    .of(context)
-                                                                .showSnackBar(
-                                                              const SnackBar(
-                                                                content: Text(
-                                                                    'Facebook Sign-In canceled or failed'),
-                                                                backgroundColor:
-                                                                    Colors.red,
-                                                              ),
-                                                            );
+                                                            showSnackBarMessage(
+                                                                context,
+                                                                'Facebook Sign-In canceled or failed',
+                                                                Colors.red,
+                                                                Icons.error_outline);
                                                           }
                                                         } catch (e, stackTrace) {
                                                           log(e.toString());
                                                           log(stackTrace
                                                               .toString());
-                                                          ScaffoldMessenger.of(
-                                                                  context)
-                                                              .showSnackBar(
-                                                            SnackBar(
-                                                              content: Text(
-                                                                  'Failed to sign in with Facebook: $e'),
-                                                              backgroundColor:
-                                                                  Colors.red,
-                                                            ),
-                                                          );
+                                                          showSnackBarMessage(
+                                                              context,
+                                                              'Failed to sign in with Facebook: $e',
+                                                              Colors.red,
+                                                              Icons.error_outline);
                                                         }
                                                       }),
                                                 ),

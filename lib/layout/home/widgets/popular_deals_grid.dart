@@ -381,22 +381,12 @@ Widget buildAddToCartButton(BuildContext context, dynamic deals) {
   return GestureDetector(
     onTap: isOutOfStock
         ? () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                behavior: SnackBarBehavior.floating,
-                margin: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).size.height * 0.4,
-                  left: 16,
-                  right: 16,
-                ),
-                content: Text(
-                  AppLocalizations.of(context)
-                      .translate("This product is out of stock"),
-                ),
-                backgroundColor: Colors.red,
-                duration: const Duration(seconds: 2),
-              ),
-            );
+            showSnackBarMessage(
+                context,
+                AppLocalizations.of(context)
+                    .translate("This product is out of stock"),
+                Colors.red,
+                Icons.error_outline);
           }
         : () async {
             bool isSignInDone = await SharedPreferences.getInstance()
@@ -408,20 +398,11 @@ Widget buildAddToCartButton(BuildContext context, dynamic deals) {
             }
 
             if (quantity > availableStock) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  behavior: SnackBarBehavior.floating,
-                  margin: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).size.height * 0.4,
-                    left: 16,
-                    right: 16,
-                  ),
-                  content: Text(
-                    '${AppLocalizations.of(context).translate("Only")} $availableStock ${AppLocalizations.of(context).translate("available")}',
-                  ),
-                  backgroundColor: Colors.orange,
-                ),
-              );
+              showSnackBarMessage(
+                  context,
+                  '${AppLocalizations.of(context).translate("Only")} $availableStock ${AppLocalizations.of(context).translate("available")}',
+                  Colors.orange,
+                  Icons.warning_amber_rounded);
               return;
             }
 

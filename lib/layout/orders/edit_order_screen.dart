@@ -103,13 +103,8 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
       }
     });
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(AppLocalizations.of(context).translate('added to cart')),
-        duration: const Duration(seconds: 1),
-        backgroundColor: kMainColor,
-      ),
-    );
+    showSnackBarMessage(context,
+        AppLocalizations.of(context).translate('added to cart'), kMainColor, Icons.check);
   }
 
   void _showAddProductBottomSheet() {
@@ -367,17 +362,12 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
           );
         } else if (state is EditOrderSuccess) {
           Navigator.pop(context); // Close loading dialog
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(state.message), backgroundColor: Colors.green),
-          );
+          showSnackBarMessage(context, state.message, Colors.green, Icons.check);
           Navigator.pop(context); // Go back to order details
           context.read<OrdersCubit>().getOneOrdere(widget.order.id!);
         } else if (state is EditOrderFaluire) {
           Navigator.pop(context); // Close loading dialog
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
-          );
+          showSnackBarMessage(context, state.message, Colors.red, Icons.error_outline);
         }
       },
       child: Scaffold(

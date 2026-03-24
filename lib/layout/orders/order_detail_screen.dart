@@ -17,7 +17,7 @@ import '../root_view.dart';
 import 'package:vegesea/models/one_order_model.dart' as one_order;
 
 class OrderDetailScreen extends StatefulWidget {
-  final int? orderId;
+  final dynamic orderId;
   final String? address;
   const OrderDetailScreen({super.key, this.orderId, this.address});
 
@@ -28,7 +28,7 @@ class OrderDetailScreen extends StatefulWidget {
 class _OrderDetailScreenState extends State<OrderDetailScreen> {
   bool? isOrderDeleted;
   String? orderTybe;
-  int? theOrderID;
+  dynamic theOrderID;
   Timer? _timer;
   int _remainingTime = 0;
   int _refundRemainingTime = 0;
@@ -47,12 +47,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     setState(() {
       if (widget.orderId != null) {
         theOrderID = widget.orderId;
-      } else if (args is int) {
+      } else if (args != null) {
         theOrderID = args;
       } else if (prefs.containsKey('order_id_from_notis_screen')) {
-        theOrderID = prefs.getInt('order_id_from_notis_screen');
+        theOrderID = prefs.get('order_id_from_notis_screen');
       } else if (prefs.containsKey('order_id')) {
-        theOrderID = prefs.getInt('order_id');
+        theOrderID = prefs.get('order_id');
       } else {
         theOrderID = null;
       }
@@ -534,8 +534,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           );
         }
 
-        if (orderModel != null) {
-          final order = orderModel!.data;
+        if (orderModel != null && orderModel!.data != null) {
+          final order = orderModel!.data!;
           return Scaffold(
             floatingActionButton: const MovableFloatingButton(),
             appBar: AppBar(
@@ -571,7 +571,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${AppLocalizations.of(context).translate("order id")}: ${order!.id}',
+                            '${AppLocalizations.of(context).translate("order id")}: ${order.id}',
                             style: GoogleFonts.lato(
                               textStyle: const TextStyle(
                                 fontSize: 18,
@@ -588,15 +588,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               ),
                             ),
                           ),
-                          isOrderDeleted!
+                          isOrderDeleted == true
                               ? Text(
+                                  AppLocalizations.of(context)
+                                      .translate('order canceled'),
                                   style: const TextStyle(
                                     color: Colors.red,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                  AppLocalizations.of(context)
-                                      .translate('order canceled'),
                                 )
                               : Text(
                                   _getStatusText(orderStatus),
@@ -608,7 +608,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                   ),
                                 ),
-                          isOrderDeleted!
+                          isOrderDeleted == true
                               ? const SizedBox()
                               : Column(
                                   children: [
@@ -1182,6 +1182,39 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     )
                   else
                     const SizedBox(),
+                ],
+              ),
+            ),
+          );
+        } else if (state is GetOrdersFaluire) {
+          return Scaffold(
+            appBar: AppBar(
+              leading: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back_ios),
+              ),
+              title: Text(AppLocalizations.of(context).translate('order details')),
+              actions: const [HomeButton()],
+            ),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      state.getOrdersFaluireMessage,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => triggerOrderCubit(),
+                    child: Text(AppLocalizations.of(context).translate("Retry")),
+                  )
                 ],
               ),
             ),

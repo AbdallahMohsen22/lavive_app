@@ -47,22 +47,14 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
           const CircularProgressIndicator();
         } else if (state is RegAuthSuccess) {
           // Handle registration success, but don't navigate yet
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.regAuthSuccess),
-              backgroundColor: Colors.green,
-            ),
-          );
+          showSnackBarMessage(
+              context, state.regAuthSuccess, Colors.green, Icons.check);
         } else if (state is PhoneVerificationSuccess) {
           // Navigate to login screen after successful phone verification
           navigateAndFinish(context, const ShopLoginScreen());
         } else if (state is AuthFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage),
-              backgroundColor: Colors.red,
-            ),
-          );
+          showSnackBarMessage(
+              context, state.errorMessage, Colors.red, Icons.error_outline);
           log("register error==>> ${state.errorMessage}");
         }
       },
@@ -298,29 +290,23 @@ class _ShopRegisterScreenState extends State<ShopRegisterScreen> {
                                 if (passwordController.text !=
                                     confirmPasswordController.text) {
                                   // Show error message if passwords don't match
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        AppLocalizations.of(context).translate(
-                                            "passwords_do_not_match"),
-                                      ),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
+                                  showSnackBarMessage(
+                                      context,
+                                      AppLocalizations.of(context)
+                                          .translate("passwords_do_not_match"),
+                                      Colors.red,
+                                      Icons.error_outline);
                                   return; // Stop further execution
                                 }
 
                                 // Check if the terms and conditions are accepted
                                 if (ischecked != true) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        AppLocalizations.of(context).translate(
-                                            "accept_terms_and_conditions"),
-                                      ),
-                                      backgroundColor: Colors.red,
-                                    ),
-                                  );
+                                  showSnackBarMessage(
+                                      context,
+                                      AppLocalizations.of(context).translate(
+                                          "accept_terms_and_conditions"),
+                                      Colors.red,
+                                      Icons.error_outline);
                                   return; // Stop further execution
                                 }
 

@@ -211,13 +211,11 @@ class _CartScreenState extends State<CartScreen> {
         } else if (data is Map && data['status'] == false) {
           print('createOrder FAILED – ${data['message']}');
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(data['message'] ?? 'Order creation failed'),
-                backgroundColor: Colors.red,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            showSnackBarMessage(
+                context,
+                data['message'] ?? 'Order creation failed',
+                Colors.red,
+                Icons.error_outline);
           }
           return false;
         }
@@ -302,20 +300,11 @@ class _CartScreenState extends State<CartScreen> {
 
   Future<void> _validatePromoCode() async {
     if (promoCodeController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(
-            bottom: MediaQuery.of(context).size.height * 0.03,
-            left: 16,
-            right: 16,
-          ),
-          content: Text(
-            AppLocalizations.of(context).translate('enter promo code'),
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showSnackBarMessage(
+          context,
+          AppLocalizations.of(context).translate('enter promo code'),
+          Colors.red,
+          Icons.error_outline);
       return;
     }
 
@@ -334,22 +323,12 @@ class _CartScreenState extends State<CartScreen> {
         });
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              margin: EdgeInsets.only(
-                bottom: MediaQuery.of(context).size.height * 0.03,
-                left: 16,
-                right: 16,
-              ),
-              content: Text(
-                AppLocalizations.of(context)
-                    .translate('promo code applied successfully'),
-              ),
-              backgroundColor: Colors.green,
-              duration: const Duration(seconds: 3),
-            ),
-          );
+          showSnackBarMessage(
+              context,
+              AppLocalizations.of(context)
+                  .translate('promo code applied successfully'),
+              Colors.green,
+              Icons.check);
         }
       } else {
         setState(() {
@@ -359,19 +338,7 @@ class _CartScreenState extends State<CartScreen> {
         });
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              behavior: SnackBarBehavior.floating,
-              margin: EdgeInsets.only(
-                bottom: MediaQuery.of(context).size.height * 0.03,
-                left: 16,
-                right: 16,
-              ),
-              content: Text(result.msg),
-              backgroundColor: Colors.red,
-              duration: const Duration(seconds: 3),
-            ),
-          );
+          showSnackBarMessage(context, result.msg, Colors.red, Icons.error_outline);
         }
       }
     } catch (e) {
@@ -382,19 +349,12 @@ class _CartScreenState extends State<CartScreen> {
       });
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
-              bottom: MediaQuery.of(context).size.height * 0.03,
-              left: 16,
-              right: 16,
-            ),
-            content: Text(AppLocalizations.of(context)
-                .translate('error validating promo code')),
-            backgroundColor: Colors.red,
-          ),
-        );
+        showSnackBarMessage(
+            context,
+            AppLocalizations.of(context)
+                .translate('error validating promo code'),
+            Colors.red,
+            Icons.error_outline);
       }
     }
   }
@@ -510,9 +470,8 @@ class _CartScreenState extends State<CartScreen> {
     } catch (e) {
       if (context.mounted) {
         Navigator.pop(context); // Remove loading indicator
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-        );
+        showSnackBarMessage(
+            context, e.toString(), Colors.red, Icons.error_outline);
       }
       return;
     }

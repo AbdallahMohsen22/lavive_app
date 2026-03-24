@@ -1,6 +1,6 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=D:\flutter_sdk\flutter_windows_3.35.5-stable\flutter"
+export "FLUTTER_ROOT=D:\flutter_sdk\flutter_windows_3.38.5-stable\flutter"
 export "FLUTTER_APPLICATION_PATH=D:\flutter_projects\lavive_app\lavive_app"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_BUILD_DIR=build"

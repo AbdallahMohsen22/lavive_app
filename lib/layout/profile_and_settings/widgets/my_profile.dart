@@ -267,18 +267,14 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
                                   if (passwordController.text.isNotEmpty &&
                                       passwordController.text !=
                                           confirmPasswordController.text) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          AppLocalizations.of(context)
-                                              .translate(
-                                                  "passwords_do_not_match"),
-                                        ),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return;
-                                  }
+                                    showSnackBarMessage(
+                                        context,
+                                        AppLocalizations.of(context).translate(
+                                            "passwords_do_not_match"),
+                                        Colors.red,
+                                        Icons.error_outline);
+                                     return;
+                                   }
 
                                   UserModel profile = UserModel(
                                     name: nameController.text,

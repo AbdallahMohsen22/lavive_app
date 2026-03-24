@@ -355,13 +355,12 @@ class _ShippingAddressScreenState extends State<ShippingAddressScreen> {
                                 await BlocProvider.of<AddressCubit>(context)
                                     .addAddress(address);
                               } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(AppLocalizations.of(context)
-                                        .translate("complete_all_fields")),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                showSnackBarMessage(
+                                    context,
+                                    AppLocalizations.of(context)
+                                        .translate("complete_all_fields"),
+                                    Colors.red,
+                                    Icons.error_outline);
                               }
                             }
                           },
