@@ -64,9 +64,9 @@ class _SettingsAndProfileScreenState extends State<SettingsAndProfileScreen> {
             ),
           ),
         ),
-        actions: const [
-          HomeButton(),
-        ],
+        // actions: const [
+        //   HomeButton(),
+        // ],
         centerTitle: true,
       ),
       body: BlocBuilder<ProfileCubit, ProfileState>(

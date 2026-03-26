@@ -351,7 +351,7 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<OrdersCubit, OrdersState>(
+    return BlocConsumer<OrdersCubit, OrdersState>(
       listener: (context, state) {
         if (state is EditOrderLoading) {
           showDialog(
@@ -367,222 +367,271 @@ class _EditOrderScreenState extends State<EditOrderScreen> {
           context.read<OrdersCubit>().getOneOrdere(widget.order.id!);
         } else if (state is EditOrderFaluire) {
           Navigator.pop(context); // Close loading dialog
-          showSnackBarMessage(context, state.message, Colors.red, Icons.error_outline);
+          // Error message is displayed as a banner in the UI
         }
       },
-      child: Scaffold(
-        backgroundColor: Colors.grey.shade50,
-        appBar: AppBar(
-          elevation: 0,
-          backgroundColor: Colors.white,
-          leading: IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-          ),
-          title: Text(
-            AppLocalizations.of(context).translate('edit_order'),
-            style: GoogleFonts.lato(
-              textStyle: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: Colors.black,
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: Colors.grey.shade50,
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: Colors.white,
+            leading: IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+            ),
+            title: Text(
+              AppLocalizations.of(context).translate('edit_order'),
+              style: GoogleFonts.lato(
+                textStyle: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.black,
+                ),
               ),
             ),
-          ),
-          actions: [
-            const HomeButton(),
-            IconButton(
-              onPressed: _showAddProductBottomSheet,
-              icon: const Icon(Icons.add_shopping_cart, color: kMainColor),
-            ),
-          ],
-        ),
-        bottomNavigationBar: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, -5),
+            actions: [
+              // const HomeButton(),
+              IconButton(
+                onPressed: _showAddProductBottomSheet,
+                icon: const Icon(Icons.add_shopping_cart, color: kMainColor),
               ),
             ],
           ),
-          child: defaultButton(
-            function: localProducts.isEmpty ? null : _submitEdit,
-            text: AppLocalizations.of(context).translate('save changes'),
-            background: localProducts.isEmpty ? Colors.grey : kMainColor,
-          ),
-        ),
-        body: localProducts.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.shopping_cart_outlined,
-                        size: 80, color: Colors.grey.shade300),
-                    const SizedBox(height: 16),
-                    Text(
-                      AppLocalizations.of(context)
-                          .translate('Your cart is empty'),
-                      style: GoogleFonts.lato(
-                        fontSize: 18,
-                        color: Colors.grey,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+          bottomNavigationBar: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -5),
                 ),
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: localProducts.length,
-                itemBuilder: (context, index) {
-                  final product = localProducts[index];
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 15,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(15),
-                            child: product.photo != null &&
-                                    product.photo!.isNotEmpty
-                                ? Image.network(
-                                    product.photo!,
-                                    width: 80,
-                                    height: 80,
-                                    fit: BoxFit.cover,
-                                    errorBuilder:
-                                        (context, error, stackTrace) =>
-                                            Container(
-                                      width: 80,
-                                      height: 80,
-                                      color: Colors.grey.shade100,
-                                      child:
-                                          const Icon(Icons.image_not_supported),
-                                    ),
-                                  )
-                                : Container(
-                                    width: 80,
-                                    height: 80,
-                                    color: Colors.grey.shade100,
-                                    child:
-                                        const Icon(Icons.image_not_supported),
-                                  ),
+              ],
+            ),
+            child: defaultButton(
+              function: localProducts.isEmpty ? null : _submitEdit,
+              text: AppLocalizations.of(context).translate('save changes'),
+              background: localProducts.isEmpty ? Colors.grey : kMainColor,
+            ),
+          ),
+          body: Column(
+            children: [
+              if (state is EditOrderFaluire)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: Colors.red.shade200),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.red.withValues(alpha: 0.05),
+                        blurRadius: 5,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.red),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          state.message.replaceAll("Exception: ", ""),
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontWeight: FontWeight.bold,
                           ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  AppLocalizations.of(context)
-                                              .locale
-                                              .languageCode ==
-                                          'en'
-                                      ? (product.titleEn ??
-                                          product.titleAr ??
-                                          '')
-                                      : (product.titleAr ??
-                                          product.titleEn ??
-                                          ''),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.lato(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
-                                  children: [
-                                    Text(
-                                      '${(double.tryParse(product.pivot?.price ?? product.price ?? '0') ?? 0) + (product.pivot?.packaging == 1 ? (product.pivot?.packagingPrice ?? 0) : 0)} LE',
-                                      style: const TextStyle(
-                                        color: kMainColor,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    if (product.pivot?.packaging == 1)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: Colors.blue.shade50,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          AppLocalizations.of(context)
-                                              .translate("Vacuum Packed"),
-                                          style: TextStyle(
-                                            color: Colors.blue.shade700,
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    _buildActionButton(
-                                      icon: Icons.remove,
-                                      onTap: () => _decrementAmount(index),
-                                      color: Colors.grey.shade100,
-                                      iconColor: Colors.black,
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16),
-                                      child: Text(
-                                        '${product.pivot?.amount ?? 0}',
-                                        style: GoogleFonts.lato(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                    _buildActionButton(
-                                      icon: Icons.add,
-                                      onTap: () => _incrementAmount(index),
-                                      color: kMainColor.withValues(alpha: 0.1),
-                                      iconColor: kMainColor,
-                                    ),
-                                  ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: localProducts.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.shopping_cart_outlined,
+                                size: 80, color: Colors.grey.shade300),
+                            const SizedBox(height: 16),
+                            Text(
+                              AppLocalizations.of(context)
+                                  .translate('Your cart is empty'),
+                              style: GoogleFonts.lato(
+                                fontSize: 18,
+                                color: Colors.grey,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: localProducts.length,
+                        itemBuilder: (context, index) {
+                          final product = localProducts[index];
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.03),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 5),
                                 ),
                               ],
                             ),
-                          ),
-                          IconButton(
-                            onPressed: () => _removeProduct(index),
-                            icon: const Icon(Icons.delete_outline,
-                                color: Colors.redAccent),
-                          ),
-                        ],
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(15),
+                                    child: product.photo != null &&
+                                            product.photo!.isNotEmpty
+                                        ? Image.network(
+                                            product.photo!,
+                                            width: 80,
+                                            height: 80,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error,
+                                                    stackTrace) =>
+                                                Container(
+                                              width: 80,
+                                              height: 80,
+                                              color: Colors.grey.shade100,
+                                              child: const Icon(
+                                                  Icons.image_not_supported),
+                                            ),
+                                          )
+                                        : Container(
+                                            width: 80,
+                                            height: 80,
+                                            color: Colors.grey.shade100,
+                                            child: const Icon(
+                                                Icons.image_not_supported),
+                                          ),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AppLocalizations.of(context)
+                                                      .locale
+                                                      .languageCode ==
+                                                  'en'
+                                              ? (product.titleEn ??
+                                                  product.titleAr ??
+                                                  '')
+                                              : (product.titleAr ??
+                                                  product.titleEn ??
+                                                  ''),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.lato(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '${(double.tryParse(product.pivot?.price ?? product.price ?? '0') ?? 0) + (product.pivot?.packaging == 1 ? (product.pivot?.packagingPrice ?? 0) : 0)} LE',
+                                              style: const TextStyle(
+                                                color: kMainColor,
+                                                fontWeight: FontWeight.w900,
+                                                fontSize: 15,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            if (product.pivot?.packaging == 1)
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.blue.shade50,
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: Text(
+                                                  AppLocalizations.of(context)
+                                                      .translate(
+                                                          "Vacuum Packed"),
+                                                  style: TextStyle(
+                                                    color: Colors.blue.shade700,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          children: [
+                                            _buildActionButton(
+                                              icon: Icons.remove,
+                                              onTap: () =>
+                                                  _decrementAmount(index),
+                                              color: Colors.grey.shade100,
+                                              iconColor: Colors.black,
+                                            ),
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 16),
+                                              child: Text(
+                                                '${product.pivot?.amount ?? 0}',
+                                                style: GoogleFonts.lato(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                            _buildActionButton(
+                                              icon: Icons.add,
+                                              onTap: () =>
+                                                  _incrementAmount(index),
+                                              color: kMainColor.withValues(
+                                                  alpha: 0.1),
+                                              iconColor: kMainColor,
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: () => _removeProduct(index),
+                                    icon: const Icon(Icons.delete_outline,
+                                        color: Colors.redAccent),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    ),
-                  );
-                },
               ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 

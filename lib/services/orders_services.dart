@@ -97,6 +97,10 @@ Future<void> addToOrder(Map<String, dynamic> body) async {
       throw Exception(response.data['msg'] ?? "Failed to update order");
     }
   } catch (e) {
+    if (e is DioException && e.response?.data != null) {
+      final message = e.response?.data['message'] ?? e.response?.data['msg'] ?? e.toString();
+      throw Exception(message);
+    }
     throw Exception("Failed to update order: $e");
   }
 }

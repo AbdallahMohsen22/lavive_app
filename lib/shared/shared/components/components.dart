@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -169,11 +170,15 @@ class HomeButton extends StatelessWidget {
         Navigator.pushNamedAndRemoveUntil(
             context, 'root_view', (route) => false);
       },
-      icon: Image.asset(
-        "assets/images/home.png",
-        height: 25,
-        width: 25,
-        color: kMainColor,
+      icon: CircleAvatar(
+        radius: 20,
+        backgroundColor: kMainColor,
+        child: SvgPicture.asset(
+          "assets/images/home.svg",
+          height: 20,
+          width: 20,
+          color: Colors.white,
+        ),
       ),
     );
   }

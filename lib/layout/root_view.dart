@@ -12,6 +12,7 @@ import 'cart/cart_screen.dart';
 import 'favourite/favourite_screen.dart';
 import 'home/home.dart';
 import 'orders/orders_screen.dart';
+import '../cubits/cart_cubit/cart_cubit.dart';
 
 class RootView extends StatefulWidget {
   const RootView({super.key});
@@ -57,12 +58,52 @@ class _RootViewState extends State<RootView> {
   ];
 
   /// List of icons for the CurvedNavigationBar
-  final List<Widget> _icons = [
-    SvgPicture.asset(
-      'assets/images/ic_cart.svg',
-      height: 30,
-      width: 30,
-      color: Colors.white,
+  List<Widget> get _icons => [
+    BlocBuilder<CartCubit, CartState>(
+      builder: (context, state) {
+        int count = 0;
+        if (state is CartSuccess) {
+          count = state.products.length;
+        }
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            SvgPicture.asset(
+              'assets/images/ic_cart.svg',
+              height: 30,
+              width: 30,
+              color: Colors.white,
+            ),
+            if (count > 0)
+              Positioned(
+                right: -6,
+                top: -6,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: kMainColor, width: 1.5),
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 18,
+                    minHeight: 18,
+                  ),
+                  child: Center(
+                    child: Text(
+                      count.toString(),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     ),
     SvgPicture.asset(
       'assets/images/arrows.svg',

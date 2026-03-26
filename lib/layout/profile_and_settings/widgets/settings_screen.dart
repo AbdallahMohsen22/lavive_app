@@ -123,19 +123,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ),
-                  InkWell(
-                    onTap: () {
-                      navigateTo(context, const privacyPolicy());
-                    },
-                    child: ListTile(
-                      trailing: Icon(Icons.chevron_right,
-                          size: screenSize.width * 0.05),
-                      title: Text(
-                        AppLocalizations.of(context).translate("stores"),
-                        style: TextStyle(fontSize: 19.sp),
-                      ),
-                    ),
-                  ),
+                  // InkWell(
+                  //   onTap: () {
+                  //     navigateTo(context, const privacyPolicy());
+                  //   },
+                  //   child: ListTile(
+                  //     trailing: Icon(Icons.chevron_right,
+                  //         size: screenSize.width * 0.05),
+                  //     title: Text(
+                  //       AppLocalizations.of(context).translate("stores"),
+                  //       style: TextStyle(fontSize: 19.sp),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -370,7 +370,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 ),
                                 title: Text(
                                   AppLocalizations.of(context)
-                                      .translate("Delete"),
+                                      .translate("delete_profile"),
                                   style: TextStyle(
                                     color: Colors.red,
                                     fontSize: 19.sp,

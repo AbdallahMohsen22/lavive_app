@@ -125,18 +125,18 @@ class FirebaseNotifications {
     dynamic orderIdOrCode = _getOrderIdOrCode(message);
     String payload = 'chat';
     
-    if (orderIdOrCode != null) {
+    if (orderIdOrCode != null && orderIdOrCode.toString().isNotEmpty) {
       payload = 'order_$orderIdOrCode';
     } else if (message.data['type'] == 'chat') {
       payload = 'chat';
-    } else if (message.data.containsKey('product_id')) {
+    } else if (message.data.containsKey('product_id') && message.data['product_id'].toString().isNotEmpty) {
       payload = 'product_${message.data['product_id']}';
-    } else if (message.data.containsKey('category_id')) {
+    } else if (message.data.containsKey('category_id') && message.data['category_id'].toString().isNotEmpty) {
       payload = 'category_${message.data['category_id']}';
     }
 
     await _flutterLocalNotificationsPlugin.show(
-      DateTime.now().millisecond, // Unique ID
+      DateTime.now().microsecondsSinceEpoch % 1000000, // Better Unique ID
       message.notification?.title ?? "New Message",
       message.notification?.body ?? "You have received a message",
       notificationDetails,
@@ -148,11 +148,15 @@ class FirebaseNotifications {
     // 1. Try to get from data payload
     if (message.data.containsKey('order_id')) {
       final value = message.data['order_id'];
-      return int.tryParse(value.toString()) ?? value;
+      if (value != null && value.toString().isNotEmpty) {
+        return int.tryParse(value.toString()) ?? value;
+      }
     }
     if (message.data.containsKey('id')) {
       final value = message.data['id'];
-      return int.tryParse(value.toString()) ?? value;
+      if (value != null && value.toString().isNotEmpty) {
+        return int.tryParse(value.toString()) ?? value;
+      }
     }
 
     // 2. Try to extract from notification body (e.g., "Your order #27_1_6.1889 has been confirmed.")
@@ -221,7 +225,7 @@ class FirebaseNotifications {
       }
     }
 
-    if (orderIDOrCode != null) {
+    if (orderIDOrCode != null && orderIDOrCode.toString().isNotEmpty) {
       log("Navigating to order details for ID/Code: $orderIDOrCode");
       Go.toName("order_details_page", arguments: orderIDOrCode);
       return;
