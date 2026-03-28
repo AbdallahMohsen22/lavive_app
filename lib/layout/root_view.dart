@@ -141,44 +141,46 @@ class _RootViewState extends State<RootView> {
         physics: const NeverScrollableScrollPhysics(),
         children: screens,
       ),
-      bottomNavigationBar: CurvedNavigationBar(
-        animationCurve: Curves.easeOut,
-        color: kMainColor, // Background color of the navigation bar
-        buttonBackgroundColor: kMainColor, // Color of the selected button
-        backgroundColor: Colors.transparent, // Transparent background
-        index: currentScreen, // Current selected index
-        height: 75, // Height of the navigation bar
-        items: List.generate(_icons.length, (index) {
-          return Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: Center(
-              child: Column(
-                mainAxisSize:
-                    MainAxisSize.max, // Minimize the space taken by the Column
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  _icons[index],
-                  SizedBox(height: 4.h), // Space between icon and label
-                  Text(
-                    _labels[index], // Label
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.sp,
+      bottomNavigationBar: SafeArea(
+        child: CurvedNavigationBar(
+          animationCurve: Curves.easeOut,
+          color: kMainColor, // Background color of the navigation bar
+          buttonBackgroundColor: kMainColor, // Color of the selected button
+          backgroundColor: Colors.transparent, // Transparent background
+          index: currentScreen, // Current selected index
+          height: 75.h, // Height of the navigation bar
+          items: List.generate(_icons.length, (index) {
+            return Padding(
+              padding: const EdgeInsets.all(5.0),
+              child: Center(
+                child: Column(
+                  mainAxisSize:
+                      MainAxisSize.max, // Minimize the space taken by the Column
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    _icons[index],
+                    SizedBox(height: 4.h), // Space between icon and label
+                    Text(
+                      _labels[index], // Label
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        }),
-        onTap: (index) {
-          setState(() {
-            currentScreen = index; // Update the current screen index
-          });
-          _pageController.jumpToPage(index); // Navigate to the selected page
-          log('Current selected index: $index');
-        },
+            );
+          }),
+          onTap: (index) {
+            setState(() {
+              currentScreen = index; // Update the current screen index
+            });
+            _pageController.jumpToPage(index); // Navigate to the selected page
+            log('Current selected index: $index');
+          },
+        ),
       ),
     );
   }
