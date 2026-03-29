@@ -141,46 +141,59 @@ class _RootViewState extends State<RootView> {
         physics: const NeverScrollableScrollPhysics(),
         children: screens,
       ),
-      bottomNavigationBar: SafeArea(
-        child: CurvedNavigationBar(
-          animationCurve: Curves.easeOut,
-          color: kMainColor, // Background color of the navigation bar
-          buttonBackgroundColor: kMainColor, // Color of the selected button
-          backgroundColor: Colors.transparent, // Transparent background
-          index: currentScreen, // Current selected index
-          height: 75.h, // Height of the navigation bar
-          items: List.generate(_icons.length, (index) {
-            return Padding(
-              padding: const EdgeInsets.all(5.0),
-              child: Center(
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CurvedNavigationBar(
+            animationCurve: Curves.easeOut,
+            color: kMainColor, // Background color of the navigation bar
+            buttonBackgroundColor: kMainColor, // Color of the selected button
+            backgroundColor: Colors.transparent, // Transparent background to show body through curve
+            index: currentScreen, // Current selected index
+            height: (MediaQuery.of(context).size.height * 0.08).clamp(65.0, 75.0),
+            items: List.generate(_icons.length, (index) {
+              final bool isSelected = currentScreen == index;
+              return Container(
                 child: Column(
-                  mainAxisSize:
-                      MainAxisSize.max, // Minimize the space taken by the Column
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    _icons[index],
-                    SizedBox(height: 4.h), // Space between icon and label
+                    Opacity(
+                      opacity: isSelected ? 1.0 : 0.8,
+                      child: Transform.scale(
+                        scale: isSelected ? 1.0 : 0.9,
+                        child: _icons[index],
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
                     Text(
-                      _labels[index], // Label
+                      _labels[index],
                       style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.sp,
+                        color: Colors.white.withOpacity(isSelected ? 1.0 : 0.8),
+                        fontSize: isSelected ? 10.sp : 9.sp,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        height: 1.2,
                       ),
                     ),
                   ],
                 ),
-              ),
-            );
-          }),
-          onTap: (index) {
-            setState(() {
-              currentScreen = index; // Update the current screen index
-            });
-            _pageController.jumpToPage(index); // Navigate to the selected page
-            log('Current selected index: $index');
-          },
-        ),
+              );
+            }),
+            onTap: (index) {
+              setState(() {
+                currentScreen = index; // Update the current screen index
+              });
+              _pageController.jumpToPage(index); // Navigate to the selected page
+              log('Current selected index: $index');
+            },
+          ),
+          // Adaptive filler for gesture navigation area (iPhone bar/Android line)
+          if (MediaQuery.of(context).padding.bottom > 0)
+            Container(
+              height: MediaQuery.of(context).padding.bottom,
+              color: kMainColor, // Match the navigation bar color
+            ),
+        ],
       ),
     );
   }
