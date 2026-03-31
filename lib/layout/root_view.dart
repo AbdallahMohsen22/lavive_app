@@ -70,8 +70,8 @@ class _RootViewState extends State<RootView> {
           children: [
             SvgPicture.asset(
               'assets/images/ic_cart.svg',
-              height: 30,
-              width: 30,
+              height: 35,
+              width: 35,
               color: Colors.white,
             ),
             if (count > 0)
@@ -107,8 +107,8 @@ class _RootViewState extends State<RootView> {
     ),
     SvgPicture.asset(
       'assets/images/arrows.svg',
-      height: 30,
-      width: 30,
+      height: 35,
+      width: 35,
       color: Colors.white,
     ),
     SvgPicture.asset(
@@ -119,14 +119,14 @@ class _RootViewState extends State<RootView> {
     ),
     SvgPicture.asset(
       'assets/images/heart.svg',
-      height: 30,
-      width: 30,
+      height: 35,
+      width: 35,
       color: Colors.white,
     ),
     Image.asset(
       'assets/images/setting.png',
-      height: 30,
-      width: 30,
+      height: 35,
+      width: 35,
       color: Colors.white,
     ),
   ];
@@ -150,33 +150,38 @@ class _RootViewState extends State<RootView> {
             buttonBackgroundColor: kMainColor, // Color of the selected button
             backgroundColor: Colors.transparent, // Transparent background to show body through curve
             index: currentScreen, // Current selected index
-            height: (MediaQuery.of(context).size.height * 0.08).clamp(65.0, 75.0),
+            height: (MediaQuery.of(context).size.height * 0.09).clamp(65.0, 75.0),
             items: List.generate(_icons.length, (index) {
               final bool isSelected = currentScreen == index;
-              return Container(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Opacity(
-                      opacity: isSelected ? 1.0 : 0.8,
-                      child: Transform.scale(
-                        scale: isSelected ? 1.0 : 0.9,
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Opacity(
+                    opacity: isSelected ? 1.0 : 0.9,
+                    child: Transform.scale(
+                      scale: isSelected ? 1.1 : 0.95,
+                      child: Container(
+                        padding: EdgeInsets.all(isSelected ? 10.w : 6.w),
+                        // decoration: BoxDecoration(
+                        //   color: isSelected ? Colors.white.withOpacity(0.15) : Colors.transparent,
+                        //   shape: BoxShape.circle,
+                        // ),
                         child: _icons[index],
                       ),
                     ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      _labels[index],
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(isSelected ? 1.0 : 0.8),
-                        fontSize: isSelected ? 10.sp : 9.sp,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        height: 1.2,
-                      ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    _labels[index],
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(isSelected ? 1.0 : 0.8),
+                      fontSize: isSelected ? 10.sp : 9.sp,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      height: 1.2,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               );
             }),
             onTap: (index) {
