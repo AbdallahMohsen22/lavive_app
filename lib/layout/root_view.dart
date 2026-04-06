@@ -70,8 +70,8 @@ class _RootViewState extends State<RootView> {
           children: [
             SvgPicture.asset(
               'assets/images/ic_cart.svg',
-              height: 35,
-              width: 35,
+              height: 35.h,
+              width: 35.w,
               color: Colors.white,
             ),
             if (count > 0)
@@ -107,26 +107,26 @@ class _RootViewState extends State<RootView> {
     ),
     SvgPicture.asset(
       'assets/images/arrows.svg',
-      height: 35,
-      width: 35,
+      height: 35.h,
+      width: 35.w,
       color: Colors.white,
     ),
     SvgPicture.asset(
       "assets/images/home.svg",
-      height: 30,
-      width: 30,
+      height: 35.h,
+      width: 35.w,
       color: Colors.white,
     ),
     SvgPicture.asset(
       'assets/images/heart.svg',
-      height: 35,
-      width: 35,
+      height: 35.h,
+      width: 35.w,
       color: Colors.white,
     ),
     Image.asset(
       'assets/images/setting.png',
-      height: 35,
-      width: 35,
+      height: 35.h,
+      width: 35.w,
       color: Colors.white,
     ),
   ];
@@ -150,7 +150,7 @@ class _RootViewState extends State<RootView> {
             buttonBackgroundColor: kMainColor, // Color of the selected button
             backgroundColor: Colors.transparent, // Transparent background to show body through curve
             index: currentScreen, // Current selected index
-            height: (MediaQuery.of(context).size.height * 0.09).clamp(65.0, 75.0),
+            height: (MediaQuery.of(context).size.height * 0.07).clamp(65.0, 75.0),
             items: List.generate(_icons.length, (index) {
               final bool isSelected = currentScreen == index;
               return Column(
